@@ -7,6 +7,7 @@ interface MenuItem {
   label: string;
   /** Índice de la letra subrayada (atajo). */
   mnemonic: number;
+  route?: string;
   action?: 'logout';
 }
 
@@ -39,14 +40,14 @@ export class Layout {
 
   protected readonly headerBackground = `url('assets/images/barravsiaf.jpg')`;
 
-  protected readonly background =`url('assets/images/themes/${
+  protected readonly background = `url('assets/images/themes/${
     Layout.THEMES[Math.floor(Math.random() * Layout.THEMES.length)]
   }')`;
 
   protected readonly menu: MenuItem[] = [
     { label: 'Activos Fijos', mnemonic: 0 },
     { label: 'Grupos y Auxiliares', mnemonic: 0 },
-    { label: 'Oficinas y Responsables', mnemonic: 0 },
+    { label: 'Oficinas y Responsables', mnemonic: 0, route: '/oficinas-responsables' },
     { label: 'Generar Reportes', mnemonic: 8 },
     { label: 'Administradores', mnemonic: 1 },
     { label: 'Iniciar sesión', mnemonic: 0, action: 'logout' },
@@ -66,6 +67,9 @@ export class Layout {
     }
     this.active.set(item.label);
     this.sidebarOpen.set(false);
+    if (item.route) {
+      this.router.navigateByUrl(item.route);
+    }
   }
 
   protected logout(): void {

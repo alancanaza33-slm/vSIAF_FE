@@ -30,7 +30,7 @@ export class AuthService {
       });
       return of({});
     }
-    return this.http.post(`${this.baseUrl}/auth/login`, credentials).pipe(
+    return this.http.post(`${this.baseUrl}/api/sistema/login`, credentials).pipe(
       tap(() =>
         this._session.set({
           usuario: credentials.username,

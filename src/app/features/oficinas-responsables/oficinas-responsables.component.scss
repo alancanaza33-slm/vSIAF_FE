@@ -1,0 +1,328 @@
+.siaf-window {
+  background: #d9dde2;
+  border: 1px solid #9aa4b2;
+  padding: 8px;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+  color: #111827;
+}
+
+.siaf-titlebar {
+  background: #2b3a4a;
+  color: #ffffff;
+  font-weight: 700;
+  padding: 5px 10px;
+  margin-bottom: 6px;
+}
+
+.siaf-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #eef2f6;
+  border: 1px solid #b8c2ce;
+  padding: 8px 12px;
+  margin-bottom: 8px;
+}
+
+.siaf-unidad {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.siaf-banner-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+.alert {
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border-radius: 2px;
+  font-size: 12px;
+}
+
+.alert-success {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #86efac;
+}
+
+.maestro-panel {
+  display: flex;
+  gap: 10px;
+  background: #e5e9ef;
+  border: 1px solid #b8c2ce;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.maestro-campos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.campo-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.campo-label {
+  width: 85px;
+  font-weight: 700;
+}
+
+.input-cod,
+.input-oficina-select,
+.input-oficina-nombre,
+.input-estado,
+.textarea-obs,
+.cell-input {
+  border: 1px solid #8c96a4;
+  background: #f3f4f6;
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.input-cod {
+  width: 75px;
+}
+
+.input-oficina-select,
+.input-oficina-nombre {
+  flex: 1;
+}
+
+.input-estado {
+  width: 95px;
+  text-align: center;
+  font-weight: 700;
+}
+
+.textarea-obs {
+  flex: 1;
+  resize: vertical;
+}
+
+.editable {
+  background: #ffffff;
+  border-color: #2563eb;
+}
+
+.botones-oficina {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: 100px;
+}
+
+.detalle-panel {
+  background: #ffffff;
+  border: 1px solid #b8c2ce;
+  padding: 8px;
+  margin-bottom: 8px;
+}
+
+.editor-responsable {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  padding: 6px;
+  margin-bottom: 8px;
+}
+
+.cod-col {
+  width: 70px;
+}
+
+.resp-col {
+  flex: 1;
+  min-width: 180px;
+}
+
+.cargo-col {
+  width: 150px;
+}
+
+.ci-col {
+  width: 110px;
+}
+
+.exp-col {
+  width: 80px;
+}
+
+.estado-badge {
+  padding: 3px 8px;
+  background: #e2e8f0;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.grilla-scroll {
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.grilla-siaf {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.grilla-siaf th,
+.grilla-siaf td {
+  border: 1px solid #cbd5e1;
+  padding: 5px 8px;
+  text-align: left;
+}
+
+.grilla-siaf thead th {
+  background: #e2e8f0;
+  font-weight: 700;
+  position: sticky;
+  top: 0;
+}
+
+.grilla-siaf tbody tr {
+  cursor: pointer;
+}
+
+.grilla-siaf tbody tr.seleccionada {
+  background: #bfdbfe;
+}
+
+.fila-vacia {
+  text-align: center !important;
+  color: #64748b;
+  padding: 12px !important;
+}
+
+.fila-vacia-decorativa td {
+  color: transparent;
+  user-select: none;
+}
+
+.footer-acciones {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  background: #e5e9ef;
+  border: 1px solid #b8c2ce;
+  padding: 8px 10px;
+}
+
+.grupo-botones-responsable {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.btn-siaf {
+  padding: 5px 12px;
+  border: 1px solid #64748b;
+  background: #f8fafc;
+  color: #0f172a;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-siaf:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+.btn-siaf:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  background: #dbeafe;
+  border-color: #2563eb;
+}
+
+/* Modal emergente de error estilo vSIAF */
+.siaf-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.siaf-modal-box {
+  width: min(440px, 92vw);
+  background: #f1f3f6;
+  border: 2px solid #2b4c7e;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.siaf-modal-header {
+  background: linear-gradient(90deg, #16325c 0%, #2b5b9e 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.siaf-modal-close {
+  background: transparent;
+  border: none;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.siaf-modal-body {
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: #f8fafc;
+}
+
+.siaf-modal-icon {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  border-radius: 50%;
+  background: #c62828;
+  color: #ffffff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.siaf-modal-text {
+  margin: 0;
+  font-size: 13px;
+  color: #111827;
+  line-height: 1.4;
+}
+
+.siaf-modal-footer {
+  padding: 10px 14px;
+  background: #e5e7eb;
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid #cbd5e1;
+}
+
+.siaf-modal-btn {
+  min-width: 90px;
+}

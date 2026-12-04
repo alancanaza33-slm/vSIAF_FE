@@ -1,0 +1,356 @@
+<div class="siaf-window">
+  <!-- Barra superior de título -->
+  <div class="siaf-titlebar">
+    <span>OFICINA</span>
+  </div>
+
+  <!-- Banner institucional -->
+  <div class="siaf-banner">
+    <div class="siaf-unidad">
+      <div><strong>UNIDAD:</strong> 12</div>
+      <div>UATF</div>
+    </div>
+    <div class="siaf-banner-title">OFICINA</div>
+  </div>
+
+  <!-- Mensajes de éxito -->
+  @if (mensaje()) {
+    <div class="alert alert-success">{{ mensaje() }}</div>
+  }
+
+  <!-- BLOQUE SUPERIOR: OFICINA (MAESTRO) + BOTONERA DERECHA -->
+  <section class="maestro-panel">
+    <div class="maestro-campos">
+      <!-- Fila 1: Selector / Código / Nombre / Estado -->
+      <div class="campo-fila">
+        <label class="campo-label" for="oficinaSelect">Oficina</label>
+
+        @if (modoOficina === 'VER') {
+          <input
+            type="text"
+            class="input-cod"
+            readonly
+            [value]="oficinaSeleccionada()?.codigoOficina ?? oficinaSeleccionada()?.id ?? ''"
+          />
+
+          <select
+            id="oficinaSelect"
+            class="input-oficina-select"
+            [ngModel]="oficinaSeleccionadaId()"
+            (ngModelChange)="seleccionarOficina($event)"
+            [disabled]="oficinas().length === 0"
+          >
+            @for (ofi of oficinas(); track ofi.id ?? ofi.codigoOficina) {
+              <option [ngValue]="ofi.id">{{ ofi.nombre }}</option>
+            }
+          </select>
+
+          <input
+            type="text"
+            class="input-estado"
+            readonly
+            [value]="oficinaSeleccionada()?.estado ?? 'ACTIVO'"
+          />
+        } @else {
+          <input
+            type="text"
+            class="input-cod editable"
+            placeholder="Cód."
+            [(ngModel)]="formOficina.codigoOficina"
+            name="codigoOficina"
+          />
+
+          <input
+            type="text"
+            class="input-oficina-nombre editable"
+            placeholder="Nombre de la oficina (ej. Derecho)"
+            [(ngModel)]="formOficina.nombre"
+            name="nombreOficina"
+          />
+
+          <input
+            type="text"
+            class="input-estado"
+            readonly
+            [value]="formOficina.estado || 'INACTIVO'"
+          />
+        }
+      </div>
+
+      <!-- Fila 2: Observación -->
+      <div class="campo-fila campo-observacion">
+        <label class="campo-label" for="observacionInput">Observación</label>
+
+        @if (modoOficina === 'VER') {
+          <textarea
+            id="observacionInput"
+            class="textarea-obs"
+            rows="3"
+            readonly
+            [value]="oficinaSeleccionada()?.observacion ?? ''"
+          ></textarea>
+        } @else {
+          <textarea
+            id="observacionInput"
+            class="textarea-obs editable"
+            rows="3"
+            placeholder="Escriba una observación..."
+            [(ngModel)]="formOficina.observacion"
+            name="observacionOficina"
+          ></textarea>
+        }
+      </div>
+    </div>
+
+    <!-- Botonera vertical derecha (Oficina) -->
+    <aside class="botones-oficina">
+      @if (modoOficina === 'VER') {
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="nuevoOficina()"
+          [disabled]="modoResponsable !== 'VER'"
+        >
+          Nuevo
+        </button>
+
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="modificarOficina()"
+          [disabled]="!oficinaSeleccionada() || modoResponsable !== 'VER'"
+        >
+          Modificar
+        </button>
+
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="cambiarEstadoOficina('ACTIVO')"
+          [disabled]="
+            !oficinaSeleccionada() ||
+            oficinaSeleccionada()?.estado === 'ACTIVO' ||
+            modoResponsable !== 'VER'
+          "
+        >
+          Activar
+        </button>
+
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="cambiarEstadoOficina('INACTIVO')"
+          [disabled]="
+            !oficinaSeleccionada() ||
+            oficinaSeleccionada()?.estado === 'INACTIVO' ||
+            modoResponsable !== 'VER'
+          "
+        >
+          Inactivar
+        </button>
+      } @else {
+        <button type="button" class="btn-siaf btn-primario" (click)="guardarOficina()">
+          Guardar
+        </button>
+        <button type="button" class="btn-siaf" (click)="deshacerOficina()">
+          Deshacer
+        </button>
+      }
+    </aside>
+  </section>
+
+  <!-- BLOQUE CENTRAL: GRILLA DE RESPONSABLES (DETALLE) -->
+  <section class="detalle-panel">
+    <!-- Barra de edición en línea al crear/modificar un responsable -->
+    @if (modoResponsable !== 'VER') {
+      <div class="editor-responsable">
+        <input
+          type="text"
+          class="cell-input cod-col"
+          placeholder="Cod."
+          [(ngModel)]="formResponsable.codigoResponsable"
+          name="codigoResponsable"
+        />
+        <input
+          type="text"
+          class="cell-input resp-col"
+          placeholder="Nombre completo del responsable"
+          [(ngModel)]="formResponsable.nombreCompleto"
+          name="nombreCompleto"
+        />
+        <input
+          type="text"
+          class="cell-input cargo-col"
+          placeholder="Cargo"
+          [(ngModel)]="formResponsable.cargo"
+          name="cargo"
+        />
+        <input
+          type="text"
+          class="cell-input ci-col"
+          placeholder="CI"
+          [(ngModel)]="formResponsable.ci"
+          name="ci"
+        />
+        <select
+          class="cell-input exp-col"
+          [(ngModel)]="formResponsable.expedido"
+          name="expedido"
+        >
+          @for (exp of expedidos; track exp) {
+            <option [value]="exp">{{ exp }}</option>
+          }
+        </select>
+        <span class="estado-badge">{{ formResponsable.estado || 'ACTIVO' }}</span>
+      </div>
+    }
+
+    <div class="grilla-scroll">
+      <table class="grilla-siaf">
+        <thead>
+          <tr>
+            <th class="col-cod">Cod.</th>
+            <th class="col-resp">Responsable</th>
+            <th class="col-cargo">Cargo</th>
+            <th class="col-ci">CI</th>
+            <th class="col-exp">Expedido</th>
+            <th class="col-estado">Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (cargando() || cargandoResponsables()) {
+            <tr>
+              <td colspan="6" class="fila-vacia">Cargando registros...</td>
+            </tr>
+          } @else if (responsables().length === 0) {
+            <tr>
+              <td colspan="6" class="fila-vacia">
+                No hay responsables registrados para la oficina seleccionada.
+              </td>
+            </tr>
+          } @else {
+            @for (resp of responsables(); track resp.id ?? resp.ci) {
+              <tr
+                [class.seleccionada]="resp.id === responsableSeleccionadoId()"
+                (click)="seleccionarResponsable(resp)"
+              >
+                <td>{{ resp.codigoResponsable || resp.id }}</td>
+                <td>{{ resp.nombreCompleto }}</td>
+                <td>{{ resp.cargo }}</td>
+                <td>{{ resp.ci }}</td>
+                <td>{{ resp.expedido }}</td>
+                <td>{{ resp.estado }}</td>
+              </tr>
+            }
+          }
+
+          <!-- Filas de relleno visual estilo grilla SIAF -->
+          @for (fila of [1, 2, 3, 4, 5, 6]; track fila) {
+            <tr class="fila-vacia-decorativa">
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+              <td>&nbsp;</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- BLOQUE INFERIOR: BOTONERA DE RESPONSABLES Y SALIR -->
+  <footer class="footer-acciones">
+    <div class="grupo-botones-responsable">
+      <button
+        type="button"
+        class="btn-siaf"
+        (click)="cambiarEstadoResponsable('ACTIVO')"
+        [disabled]="
+          modoResponsable !== 'VER' ||
+          !responsableSeleccionado() ||
+          responsableSeleccionado()?.estado === 'ACTIVO'
+        "
+      >
+        Activar
+      </button>
+
+      <button
+        type="button"
+        class="btn-siaf"
+        (click)="cambiarEstadoResponsable('INACTIVO')"
+        [disabled]="
+          modoResponsable !== 'VER' ||
+          !responsableSeleccionado() ||
+          responsableSeleccionado()?.estado === 'INACTIVO'
+        "
+      >
+        Inactivar
+      </button>
+
+      <button
+        type="button"
+        class="btn-siaf"
+        (click)="nuevoResponsable()"
+        [disabled]="modoResponsable !== 'VER' || modoOficina !== 'VER' || !oficinaSeleccionada()"
+      >
+        Nuevo
+      </button>
+
+      <button
+        type="button"
+        class="btn-siaf"
+        (click)="modificarResponsable()"
+        [disabled]="modoResponsable !== 'VER' || !responsableSeleccionado()"
+      >
+        Modificar
+      </button>
+
+      <button
+        type="button"
+        class="btn-siaf"
+        (click)="guardarResponsable()"
+        [disabled]="modoResponsable === 'VER'"
+      >
+        Guardar
+      </button>
+
+      <button
+        type="button"
+        class="btn-siaf"
+        (click)="deshacerResponsable()"
+        [disabled]="modoResponsable === 'VER'"
+      >
+        Deshacer
+      </button>
+    </div>
+
+    <div class="grupo-salir">
+      <button type="button" class="btn-siaf btn-salir" (click)="salir()">
+        Salir
+      </button>
+    </div>
+  </footer>
+
+  <!-- Modal emergente de error estilo vSIAF -->
+  @if (modalError()) {
+    <div class="siaf-modal-backdrop" (click)="cerrarErrorModal()">
+      <div class="siaf-modal-box" (click)="$event.stopPropagation()">
+        <div class="siaf-modal-header">
+          <span>VSIAF</span>
+          <button type="button" class="siaf-modal-close" (click)="cerrarErrorModal()">✕</button>
+        </div>
+        <div class="siaf-modal-body">
+          <div class="siaf-modal-icon">✕</div>
+          <p class="siaf-modal-text">{{ modalError() }}</p>
+        </div>
+        <div class="siaf-modal-footer">
+          <button type="button" class="btn-siaf siaf-modal-btn" (click)="cerrarErrorModal()">
+            Aceptar
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
