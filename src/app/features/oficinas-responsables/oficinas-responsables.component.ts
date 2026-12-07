@@ -38,14 +38,14 @@ export class OficinasResponsablesComponent implements OnInit {
   protected readonly mensaje = signal<string | null>(null);
   protected readonly modalError = signal<string | null>(null);
 
-protected mostrarErrorModal(msg: string): void {
-  this.error.set(msg);
-  this.modalError.set(msg);
-}
+  protected mostrarErrorModal(msg: string): void {
+    this.error.set(msg);
+    this.modalError.set(msg);
+  }
 
-protected cerrarErrorModal(): void {
-  this.modalError.set(null);
-}
+  protected cerrarErrorModal(): void {
+    this.modalError.set(null);
+  }
 
   protected readonly oficinas = signal<Oficina[]>([]);
   protected readonly responsables = signal<Responsable[]>([]);
@@ -74,7 +74,6 @@ protected cerrarErrorModal(): void {
   protected formResponsable: Responsable = this.nuevoResponsableVacio();
 
   protected readonly expedidos = ['LPZ', 'PTS', 'CBBA', 'SCZ', 'ORU', 'TJA', 'CHQ', 'BEN', 'PND'];
-
 
   ngOnInit(): void {
     this.cargarUnidades();
@@ -114,7 +113,6 @@ protected cerrarErrorModal(): void {
       oficinaId,
     };
   }
-
 
   protected cargarUnidades(): void {
     this.http.get<UnidadItem[]>(`${this.apiBase}/api/organizacion/unidades`).subscribe({
@@ -209,16 +207,18 @@ protected cerrarErrorModal(): void {
       return;
     }
 
+    const esEdicion = this.modoOficina === 'EDITAR' && !!this.formOficina.id;
+    const codigoOriginal = this.oficinaSeleccionada()?.codigoOficina ?? codigoLimpio;
+
     const payload: Oficina = {
       ...this.formOficina,
-      codigoOficina: codigoLimpio,
+      codigoOficina: esEdicion ? codigoOriginal : codigoLimpio,
       nombre: nombreLimpio,
       observacion: (this.formOficina.observacion ?? '').trim(),
       estado: (this.formOficina.estado || 'INACTIVO').toUpperCase(),
       unidadId: Number(this.formOficina.unidadId ?? this.unidades()[0]?.id ?? 1),
     };
 
-    const esEdicion = this.modoOficina === 'EDITAR' && !!this.formOficina.id;
     const peticion = esEdicion
       ? this.oficinaService.actualizar(this.formOficina.id!, payload)
       : this.oficinaService.crear(payload);
@@ -364,13 +364,17 @@ protected cerrarErrorModal(): void {
     this.error.set(null);
     this.mensaje.set(null);
 
+    const esEdicion = this.modoResponsable === 'EDITAR' && !!this.formResponsable.id;
+    const codigoOriginalResp =
+      this.responsableSeleccionado()?.codigoResponsable ?? this.formResponsable.codigoResponsable;
+
     const payload: Responsable = {
       ...this.formResponsable,
+      codigoResponsable: esEdicion ? codigoOriginalResp : this.formResponsable.codigoResponsable,
       oficinaId,
       estado: (this.formResponsable.estado || 'ACTIVO').toUpperCase(),
     };
 
-    const esEdicion = this.modoResponsable === 'EDITAR' && !!this.formResponsable.id;
     const peticion = esEdicion
       ? this.responsableService.actualizar(this.formResponsable.id!, payload)
       : this.responsableService.crear(payload);

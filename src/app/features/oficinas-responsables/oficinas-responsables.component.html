@@ -54,7 +54,9 @@
         } @else {
           <input
             type="text"
-            class="input-cod editable"
+            class="input-cod"
+            [class.editable]="modoOficina !== 'EDITAR'"
+            [readonly]="modoOficina === 'EDITAR'"
             placeholder="Cód."
             [(ngModel)]="formOficina.codigoOficina"
             name="codigoOficina"
@@ -167,6 +169,8 @@
         <input
           type="text"
           class="cell-input cod-col"
+          [class.editable]="modoResponsable !== 'EDITAR'"
+          [readonly]="modoResponsable === 'EDITAR'"
           placeholder="Cod."
           [(ngModel)]="formResponsable.codigoResponsable"
           name="codigoResponsable"
