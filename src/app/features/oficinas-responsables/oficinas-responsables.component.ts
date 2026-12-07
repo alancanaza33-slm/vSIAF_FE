@@ -152,7 +152,7 @@ export class OficinasResponsablesComponent implements OnInit {
         }
       },
       error: () => {
-        this.error.set('No se pudieron cargar las oficinas desde la API.');
+        this.mostrarErrorModal('No se pudieron cargar las oficinas desde la API.');
         this.cargando.set(false);
       },
     });
@@ -279,7 +279,7 @@ export class OficinasResponsablesComponent implements OnInit {
           this.cargarOficinas(actual.id);
         },
         error: (err) => {
-          this.error.set(
+          this.mostrarErrorModal(
             err?.error?.message ||
               (nuevoEstado === 'INACTIVO'
                 ? 'No se puede inactivar la oficina porque tiene responsables activos o activos fijos asociados.'
@@ -316,7 +316,7 @@ export class OficinasResponsablesComponent implements OnInit {
               }
             },
             error: () => {
-              this.error.set('No se pudieron cargar los responsables de la oficina.');
+              this.mostrarErrorModal('No se pudieron cargar los responsables de la oficina.');
               this.cargandoResponsables.set(false);
             },
           });
@@ -333,7 +333,7 @@ export class OficinasResponsablesComponent implements OnInit {
   protected nuevoResponsable(): void {
     const oficinaId = this.oficinaSeleccionadaId();
     if (!oficinaId) {
-      this.error.set('Seleccione o cree primero una oficina.');
+      this.mostrarErrorModal('Seleccione o cree primero una oficina.');
       return;
     }
     this.error.set(null);
@@ -357,7 +357,7 @@ export class OficinasResponsablesComponent implements OnInit {
   protected guardarResponsable(): void {
     const oficinaId = Number(this.oficinaSeleccionadaId() ?? this.formResponsable.oficinaId);
     if (!oficinaId) {
-      this.error.set('Debe existir una oficina seleccionada para guardar el responsable.');
+      this.mostrarErrorModal('Debe existir una oficina seleccionada para guardar el responsable.');
       return;
     }
 
@@ -406,7 +406,7 @@ export class OficinasResponsablesComponent implements OnInit {
         this.cargarResponsablesPorOficina(oficinaId);
       },
       error: (err) => {
-        this.error.set(err?.error?.message || 'Error al guardar el responsable.');
+        this.mostrarErrorModal(err?.error?.message || 'Error al guardar el responsable.');
       },
     });
   }
@@ -443,7 +443,7 @@ export class OficinasResponsablesComponent implements OnInit {
           this.cargarResponsablesPorOficina(oficinaId);
         },
         error: (err) => {
-          this.error.set(
+          this.mostrarErrorModal(
             err?.error?.message ||
               (nuevoEstado === 'INACTIVO'
                 ? 'No se puede inactivar el responsable ya que tiene activos relacionados.'
