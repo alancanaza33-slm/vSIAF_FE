@@ -202,6 +202,18 @@ export class OficinasResponsablesComponent implements OnInit {
     const nombreLimpio = (this.formOficina.nombre ?? '').trim();
     const codigoLimpio = (this.formOficina.codigoOficina ?? '').trim();
 
+    const nombreNormalizado = nombreLimpio.toLowerCase();
+    const duplicada = this.oficinas().some((o) => {
+      const mismoNombre = (o.nombre ?? '').trim().toLowerCase() === nombreNormalizado;
+      if (!mismoNombre) return false;
+      return esEdicion ? o.id !== this.formOficina.id : true;
+    });
+
+    if (duplicada) {
+      this.mostrarErrorModal(`Ya existe una oficina registrada con el nombre "${nombreLimpio}".`);
+      return;
+    }
+  
     if (!nombreLimpio) {
       this.mostrarErrorModal('Debe ingresar el nombre de la oficina.');
       return;
