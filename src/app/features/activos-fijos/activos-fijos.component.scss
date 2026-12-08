@@ -1,12 +1,20 @@
-.siaf-popup-backdrop {
+.siaf-popup-backdrop,
+.siaf-modal-backdrop {
   position: fixed;
   inset: 0;
   background: rgba(15, 23, 42, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+.siaf-popup-backdrop {
   padding: 12px;
   z-index: 1000;
+}
+
+.siaf-modal-backdrop {
+  z-index: 9999;
 }
 
 .siaf-window {
@@ -85,19 +93,16 @@
   padding: 6px 8px;
 }
 
-.input-buscar {
-  flex: 1;
+.input-buscar,
+.select-filtro {
   background: #faf8dc;
   border: 1px solid #7f9db9;
   padding: 4px 6px;
   font-size: 12px;
 }
 
-.select-filtro {
-  background: #faf8dc;
-  border: 1px solid #7f9db9;
-  padding: 4px 6px;
-  font-size: 12px;
+.input-buscar {
+  flex: 1;
 }
 
 .layout-principal {
@@ -106,10 +111,19 @@
   margin-bottom: 8px;
 }
 
-.ficha-panel {
-  flex: 1;
+.ficha-panel,
+.grupo-campos,
+.bloque-calculos,
+.metrica-col-der,
+.criterio-cuerpo,
+.criterio-col,
+.transferencia-form {
   display: flex;
   flex-direction: column;
+}
+
+.ficha-panel {
+  flex: 1;
   gap: 6px;
 }
 
@@ -135,27 +149,36 @@
   gap: 5px;
 }
 
-.col-der-enc {
+.col-der-enc,
+.fecha-partes {
   display: flex;
   align-items: center;
 }
 
 .fecha-partes {
-  display: flex;
-  align-items: center;
   gap: 4px;
 }
 
-.lbl-fecha {
+.lbl-fecha,
+.lbl-ufv,
+.lbl-calc-a,
+.campo-costo label,
+.metrica-grupo label,
+.fila-calculados-a label {
   font-weight: 700;
   color: #0b3c78;
+}
+
+.lbl-fecha {
   margin-right: 2px;
 }
 
 .lbl-ufv {
-  font-weight: 700;
-  color: #0b3c78;
   margin-left: 8px;
+}
+
+.lbl-calc-a {
+  margin-right: 4px;
 }
 
 .parte-fecha {
@@ -191,8 +214,6 @@
 
 .grupo-campos {
   flex: 1;
-  display: flex;
-  flex-direction: column;
   gap: 5px;
 }
 
@@ -203,11 +224,17 @@
   gap: 6px;
 }
 
-.fila {
+.fila,
+.fila-transf {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+.fila-transf {
+  gap: 10px;
+  flex-wrap: nowrap;
 }
 
 .fila-check {
@@ -251,6 +278,12 @@
   color: #0b3c78;
 }
 
+.lbl-transf {
+  width: 135px;
+  font-weight: 700;
+  color: #0b3c78;
+}
+
 .inp {
   border: 1px solid #7f9db9;
   background: #faf8dc;
@@ -264,14 +297,8 @@
   flex: 1;
 }
 
-.codigo-inp {
-  width: 120px;
-}
-
-.cod-adi-inp {
-  width: 120px;
-}
-
+.codigo-inp,
+.cod-adi-inp,
 .estado-sel {
   width: 120px;
 }
@@ -286,7 +313,8 @@
   border-color: #1d4ed8;
 }
 
-.fila-costos {
+.fila-costos,
+.fila-calculados-a {
   margin-top: 8px;
   padding-top: 7px;
   border-top: 1px solid #cbd5e1;
@@ -296,15 +324,17 @@
   flex-wrap: wrap;
 }
 
-.campo-costo {
+.fila-calculados-a {
+  margin-top: 0;
+  padding-top: 6px;
+  gap: 6px;
+}
+
+.campo-costo,
+.metrica-grupo {
   display: flex;
   align-items: center;
   gap: 5px;
-
-  label {
-    font-weight: 700;
-    color: #0b3c78;
-  }
 
   &.derecha {
     margin-left: auto;
@@ -312,8 +342,6 @@
 }
 
 .bloque-calculos {
-  display: flex;
-  flex-direction: column;
   gap: 8px;
 }
 
@@ -325,20 +353,7 @@
   flex-wrap: wrap;
 }
 
-.metrica-grupo {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-
-  label {
-    font-weight: 700;
-    color: #0b3c78;
-  }
-}
-
 .metrica-col-der {
-  display: flex;
-  flex-direction: column;
   gap: 4px;
 
   label {
@@ -346,26 +361,6 @@
     font-weight: 700;
     color: #0b3c78;
   }
-}
-
-.fila-calculados-a {
-  padding-top: 6px;
-  border-top: 1px solid #cbd5e1;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-
-  label {
-    font-weight: 700;
-    color: #0b3c78;
-  }
-}
-
-.lbl-calc-a {
-  font-weight: 700;
-  color: #0b3c78;
-  margin-right: 4px;
 }
 
 .botones-laterales {
@@ -466,16 +461,6 @@
   min-width: 85px;
 }
 
-.siaf-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.45);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 9999;
-}
-
 .siaf-modal-box {
   width: min(440px, 92vw);
   background: #f1f3f6;
@@ -508,7 +493,8 @@
   background: #f8fafc;
 }
 
-.siaf-modal-body-form {
+.siaf-modal-body-form,
+.duplicar-cuerpo {
   padding: 14px;
   display: flex;
   flex-direction: column;
@@ -548,38 +534,24 @@
   border-top: 1px solid #cbd5e1;
 }
 
-/* --- Modal Duplicación --- */
 .duplicar-modal-box {
   width: min(430px, 94vw);
   background: #e6ecf2;
-  border: 2px solid #2b4c7e;
 }
 
 .duplicar-cuerpo {
   padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
   gap: 8px;
   background: #e6ecf2;
-
-  label {
-    font-weight: 700;
-    color: #0b3c78;
-  }
 }
 
-/* --- Modal Selección de Criterio de Búsqueda (BUSCAR) --- */
 .buscar-criterio-modal-box {
   width: min(940px, 96vw);
   background: #e9ecf1;
-  border: 2px solid #2b4c7e;
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
 }
 
 .criterio-cuerpo {
   padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
   gap: 8px;
   background: #e9ecf1;
 }
@@ -600,26 +572,21 @@
   }
 }
 
-.criterio-col {
-  display: flex;
-  flex-direction: column;
+.criterio-col-header {
+  background: #1d4e89;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 11px;
+  text-align: center;
+  padding: 4px 3px;
+  border: 1px solid #12355e;
+}
 
-  .criterio-col-header {
-    background: #1d4e89;
-    color: #ffffff;
-    font-weight: 700;
-    font-size: 11px;
-    text-align: center;
-    padding: 4px 3px;
-    border: 1px solid #12355e;
-  }
-
-  .inp,
-  select {
-    width: 100%;
-    box-sizing: border-box;
-    border-top: none;
-  }
+.criterio-col .inp,
+.criterio-col select {
+  width: 100%;
+  box-sizing: border-box;
+  border-top: none;
 }
 
 .criterio-acciones-fila {
@@ -637,16 +604,13 @@
 
 .criterio-footer {
   justify-content: flex-end;
-  gap: 8px;
   padding: 8px 12px;
   background: #dce3ea;
 }
 
-/* --- Modal Transferencia --- */
 .transferencia-modal-box {
   width: min(560px, 95vw);
   background: #e6ecf2;
-  border: 2px solid #2b4c7e;
 }
 
 .transferencia-banner {
@@ -662,22 +626,8 @@
 
 .transferencia-form {
   padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
   gap: 7px;
   background: #e6ecf2;
-}
-
-.fila-transf {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.lbl-transf {
-  width: 135px;
-  font-weight: 700;
-  color: #0b3c78;
 }
 
 .transf-readonly {
