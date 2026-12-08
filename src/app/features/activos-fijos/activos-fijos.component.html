@@ -340,7 +340,7 @@
               <input
                 type="text"
                 class="inp mini-inp"
-                [value]="depreciacion?.porcentajeDepreciacion ?? '0.00'"
+                [value]="$any(depreciacion)?.porcentajeDepreciacion ?? '0.00'"
                 readonly
               />
             </div>
@@ -350,7 +350,7 @@
               <input
                 type="text"
                 class="inp num-inp"
-                [value]="depreciacion ? (depreciacion.depreciacionGestion | number: '1.2-2') : '0.00'"
+                [value]="$any(depreciacion)?.depreciacionGestion != null ? ($any(depreciacion).depreciacionGestion | number: '1.2-2') : '0.00'"
                 readonly
               />
             </div>
