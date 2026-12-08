@@ -547,3 +547,62 @@
   gap: 8px;
   border-top: 1px solid #cbd5e1;
 }
+
+.transferencia-modal-box {
+  width: min(560px, 95vw);
+  background: #e6ecf2;
+  border: 2px solid #2b4c7e;
+}
+
+.transferencia-banner {
+  background: linear-gradient(180deg, #4b89c7 0%, #1d4e89 55%, #12355e 100%);
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: center;
+  padding: 8px 12px;
+  letter-spacing: 0.8px;
+  border-bottom: 1px solid #1b3b63;
+}
+
+.transferencia-form {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  background: #e6ecf2;
+}
+
+.fila-transf {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lbl-transf {
+  width: 135px;
+  font-weight: 700;
+  color: #0b3c78;
+}
+
+.transf-readonly {
+  background: #f8fafc;
+  color: #0f172a;
+}
+
+.transf-select {
+  background: #ffffff;
+}
+
+.transferencia-footer {
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 8px 14px;
+  background: #dce3ea;
+}
+
+.btn-transf-accion {
+  min-width: 96px;
+  background: linear-gradient(180deg, #3b6998 0%, #0b2545 100%) !important;
+  border-color: #0b2545 !important;
+}

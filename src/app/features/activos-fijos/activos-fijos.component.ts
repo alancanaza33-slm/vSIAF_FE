@@ -48,7 +48,18 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
   modalTransferencia = false;
   modalBaja = false;
 
-  transferForm = { oficinaId: 0, responsableId: 0, observaciones: '' };
+  transferForm: {
+    oficinaId: number;
+    responsableId: number;
+    auxiliarId?: number;
+    observaciones: string;
+  } = {
+    oficinaId: 0,
+    responsableId: 0,
+    auxiliarId: 0,
+    observaciones: ''
+  };
+
   bajaForm = {
     fechaBaja: new Date().toISOString().substring(0, 10),
     motivoBaja: 'Disposición definitiva de bienes',
@@ -109,6 +120,18 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
       (r) => Number(r.id) === Number(this.form.responsableId)
     );
     return resp?.cargo ?? '';
+  }
+
+  get oficinaActualNombre(): string {
+    const id = this.seleccionado?.oficinaId;
+    const found = this.oficinas.find((o) => Number(o.id) === Number(id));
+    return found?.nombre ?? String(id ?? '');
+  }
+
+  get responsableActualNombre(): string {
+    const id = this.seleccionado?.responsableId;
+    const found = this.responsables.find((r) => Number(r.id) === Number(id));
+    return found?.nombreCompleto ?? String(id ?? '');
   }
 
   get nombreMesCalculado(): string {
@@ -298,6 +321,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     this.transferForm = {
       oficinaId: this.seleccionado.oficinaId,
       responsableId: this.seleccionado.responsableId,
+      auxiliarId: this.seleccionado.auxiliarId,
       observaciones: this.seleccionado.observaciones || ''
     };
     this.modalTransferencia = true;
@@ -305,7 +329,13 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
 
   confirmarTransferencia(): void {
     if (!this.seleccionado?.id) return;
-    this.activoService.transferir(this.seleccionado.id, this.transferForm).subscribe({
+    const payload: any = {
+      oficinaId: Number(this.transferForm.oficinaId),
+      responsableId: Number(this.transferForm.responsableId),
+      auxiliarId: Number(this.transferForm.auxiliarId),
+      observaciones: this.transferForm.observaciones
+    };
+    this.activoService.transferir(this.seleccionado.id, payload).subscribe({
       next: (actualizado) => {
         this.modalTransferencia = false;
         this.mensajeExito = `Transferencia registrada para ${actualizado.codigo}.`;

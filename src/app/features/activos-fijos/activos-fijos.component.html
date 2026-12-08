@@ -527,30 +527,76 @@
   </div>
 </div>
 
-<!-- Modal Transferencia -->
+<!-- Modal Transferencia estilo vSIAF -->
 <div *ngIf="modalTransferencia" class="siaf-modal-backdrop">
-  <div class="siaf-modal-box">
+  <div class="siaf-modal-box transferencia-modal-box">
     <div class="siaf-modal-header">
-      <span>TRANSFERENCIA DE ACTIVO</span>
+      <span>TRANSFERENCIA</span>
       <button type="button" class="siaf-modal-close" (click)="modalTransferencia = false">✕</button>
     </div>
-    <div class="siaf-modal-body-form">
-      <label>Nueva Oficina:</label>
-      <select class="inp" [(ngModel)]="transferForm.oficinaId">
-        <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
-      </select>
-      <label>Nuevo Responsable:</label>
-      <select class="inp" [(ngModel)]="transferForm.responsableId">
-        <option *ngFor="let r of responsables" [ngValue]="r.id">{{ r.nombreCompleto }}</option>
-      </select>
-      <label>Observaciones:</label>
-      <input type="text" class="inp" [(ngModel)]="transferForm.observaciones" />
+
+    <div class="transferencia-banner">TRANSFERENCIA</div>
+
+    <div class="transferencia-form">
+      <div class="fila-transf">
+        <label class="lbl-transf">Unidad Actual</label>
+        <input type="text" class="inp transf-readonly flex-1" [value]="unidadLabel" readonly />
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Oficina Actual</label>
+        <input type="text" class="inp transf-readonly flex-1" [value]="oficinaActualNombre" readonly />
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Responsable Actual</label>
+        <input
+          type="text"
+          class="inp transf-readonly flex-1"
+          [value]="responsableActualNombre"
+          readonly
+        />
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Nueva Unidad</label>
+        <input type="text" class="inp transf-select flex-1" [value]="unidadLabel" readonly />
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Nueva Oficina</label>
+        <select class="inp transf-select flex-1" [(ngModel)]="transferForm.oficinaId">
+          <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Nuevo Responsable</label>
+        <select class="inp transf-select flex-1" [(ngModel)]="transferForm.responsableId">
+          <option *ngFor="let r of responsables" [ngValue]="r.id">{{ r.nombreCompleto }}</option>
+        </select>
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Auxiliar</label>
+        <select class="inp transf-select flex-1" [(ngModel)]="transferForm.auxiliarId">
+          <option *ngFor="let a of auxiliares" [ngValue]="a.id">{{ a.nombre }}</option>
+        </select>
+      </div>
+
+      <div class="fila-transf">
+        <label class="lbl-transf">Observaciones</label>
+        <input type="text" class="inp flex-1" [(ngModel)]="transferForm.observaciones" />
+      </div>
     </div>
-    <div class="siaf-modal-footer">
-      <button type="button" class="btn-siaf btn-primario" (click)="confirmarTransferencia()">
+
+    <div class="siaf-modal-footer transferencia-footer">
+      <button type="button" class="btn-siaf btn-transf-accion" (click)="confirmarTransferencia()">
         Aceptar
       </button>
-      <button type="button" class="btn-siaf" (click)="modalTransferencia = false">Cancelar</button>
+      <button type="button" class="btn-siaf btn-transf-accion" (click)="modalTransferencia = false">
+        Cancelar
+      </button>
     </div>
   </div>
 </div>
