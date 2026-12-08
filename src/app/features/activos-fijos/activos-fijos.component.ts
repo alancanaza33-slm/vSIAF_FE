@@ -7,6 +7,16 @@ import {
   DepreciacionResponseDTO
 } from '../../core/services/activo-fijo.service';
 
+export interface CriteriosBusquedaAvanzada {
+  grupoId: number | null;
+  auxiliarId: number | null;
+  oficinaId: number | null;
+  responsableId: number | null;
+  codigo: string;
+  costo: number | null;
+  estadoRegistro: string;
+}
+
 @Component({
   selector: 'app-activos-fijos',
   standalone: true,
@@ -47,6 +57,17 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
   modo: 'VER' | 'NUEVO' | 'EDITAR' = 'VER';
   modalTransferencia = false;
   modalBaja = false;
+  modalBuscar = false;
+  modalDuplicar = false;
+
+  // Estado para DUPLICAR
+  nuevoCodigoDuplicar = '';
+  duplicando = false;
+
+  // Estado para BUSCAR (Selección de criterio de búsqueda)
+  criteriosBusqueda: CriteriosBusquedaAvanzada = this.nuevosCriteriosVacios();
+  resultadosBusqueda: ActivoFijoDTO[] = [];
+  candidatoBusqueda: ActivoFijoDTO | null = null;
 
   transferForm: {
     oficinaId: number;
@@ -178,7 +199,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     }
   }
 
-  cargarActivos(): void {
+  cargarActivos(seleccionarId?: number): void {
     this.activoService
       .listar({ estado: this.filtroEstadoRegistro || undefined })
       .subscribe({
@@ -192,8 +213,21 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
               )
             : data;
 
+          if (seleccionarId) {
+            const encontrado = this.activos.find((a) => Number(a.id) === Number(seleccionarId));
+            if (encontrado) {
+              this.seleccionarActivo(encontrado);
+              return;
+            }
+          }
+
           if (this.activos.length > 0 && !this.seleccionado) {
             this.seleccionarActivo(this.activos[0]);
+          } else if (this.seleccionado) {
+            const refrescado = this.activos.find((a) => Number(a.id) === Number(this.seleccionado?.id));
+            if (refrescado) {
+              this.seleccionado = refrescado;
+            }
           }
         },
         error: (err) => this.mostrarError(err)
@@ -264,7 +298,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
           this.seleccionado = creado;
           this.form = { ...creado, factorActual: (creado as any).factorActual ?? 1 };
           this.sincronizarPartesFecha(this.form.fechaIncorporacion);
-          this.cargarActivos();
+          this.cargarActivos(creado.id);
           this.consultarDepreciacion();
         },
         error: (err) => this.mostrarError(err)
@@ -277,12 +311,162 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
           this.seleccionado = actualizado;
           this.form = { ...actualizado, factorActual: (actualizado as any).factorActual ?? 1 };
           this.sincronizarPartesFecha(this.form.fechaIncorporacion);
-          this.cargarActivos();
+          this.cargarActivos(actualizado.id);
           this.consultarDepreciacion();
         },
         error: (err) => this.mostrarError(err)
       });
     }
+  }
+
+  // --- DUPLICAR ---
+  abrirDuplicar(): void {
+    if (!this.seleccionado) return;
+    this.limpiarMensajes();
+    this.nuevoCodigoDuplicar = `${this.seleccionado.codigo}-COPIA`;
+    this.duplicando = false;
+    this.modalDuplicar = true;
+  }
+
+  cerrarDuplicar(): void {
+    this.modalDuplicar = false;
+    this.nuevoCodigoDuplicar = '';
+    this.duplicando = false;
+  }
+
+  confirmarDuplicar(): void {
+    if (!this.seleccionado || this.duplicando) return;
+    const codigoLimpio = this.nuevoCodigoDuplicar.trim();
+    if (!codigoLimpio) {
+      this.errorModal = 'Debe ingresar un Nuevo Código para duplicar el activo.';
+      return;
+    }
+
+    this.limpiarMensajes();
+    this.duplicando = true;
+
+    const base: any = this.seleccionado;
+    const copiaPayload: any = {
+      ...base,
+      id: undefined,
+      codigo: codigoLimpio,
+      codigoAdi: base.codigoAdi ? `${base.codigoAdi}-COPIA` : '',
+      estadoRegistro: 'ELABORADO',
+      usuarioMod: this.usuarioActual,
+      unidadId: Number(base.unidadId || this.unidadId || 1),
+      grupoContableId: Number(base.grupoContableId),
+      auxiliarId: Number(base.auxiliarId),
+      oficinaId: Number(base.oficinaId),
+      responsableId: Number(base.responsableId)
+    };
+    delete copiaPayload.id;
+
+    this.activoService.crear(copiaPayload).subscribe({
+      next: (creado) => {
+        this.duplicando = false;
+        this.modalDuplicar = false;
+        this.nuevoCodigoDuplicar = '';
+        this.mensajeExito = `Activo duplicado como ${creado.codigo} en estado ELABORADO.`;
+        this.seleccionado = creado;
+        this.form = { ...creado, factorActual: (creado as any).factorActual ?? 1 };
+        this.modo = 'VER';
+        this.sincronizarPartesFecha(this.form.fechaIncorporacion);
+        this.cargarActivos(creado.id);
+        this.consultarDepreciacion();
+      },
+      error: (err) => {
+        this.duplicando = false;
+        this.mostrarError(err);
+      }
+    });
+  }
+
+  // --- BUSCAR (SELECCIÓN DE CRITERIO DE BÚSQUEDA) ---
+  abrirBusquedaAvanzada(): void {
+    this.limpiarMensajes();
+    this.criteriosBusqueda = this.nuevosCriteriosVacios();
+    this.resultadosBusqueda = [...this.activos];
+    this.candidatoBusqueda = this.resultadosBusqueda[0] ?? null;
+    this.modalBuscar = true;
+  }
+
+  cerrarBusquedaAvanzada(): void {
+    this.modalBuscar = false;
+    this.candidatoBusqueda = null;
+  }
+
+  limpiarBusquedaAvanzada(): void {
+    this.criteriosBusqueda = this.nuevosCriteriosVacios();
+    this.resultadosBusqueda = [...this.activos];
+    this.candidatoBusqueda = this.resultadosBusqueda[0] ?? null;
+  }
+
+  ejecutarBusquedaAvanzada(): void {
+    const cod = this.criteriosBusqueda.codigo.trim().toLowerCase();
+    const costo = this.criteriosBusqueda.costo;
+    const estado = this.criteriosBusqueda.estadoRegistro.trim().toUpperCase();
+
+    this.resultadosBusqueda = this.activos.filter((item: any) => {
+      const okGrupo =
+        !this.criteriosBusqueda.grupoId ||
+        Number(item.grupoContableId) === Number(this.criteriosBusqueda.grupoId);
+      const okAux =
+        !this.criteriosBusqueda.auxiliarId ||
+        Number(item.auxiliarId) === Number(this.criteriosBusqueda.auxiliarId);
+      const okOfi =
+        !this.criteriosBusqueda.oficinaId ||
+        Number(item.oficinaId) === Number(this.criteriosBusqueda.oficinaId);
+      const okResp =
+        !this.criteriosBusqueda.responsableId ||
+        Number(item.responsableId) === Number(this.criteriosBusqueda.responsableId);
+      const okCod =
+        !cod ||
+        (item.codigo || '').toLowerCase().includes(cod) ||
+        (item.codigoAdi || '').toLowerCase().includes(cod);
+      const okCosto =
+        costo === null ||
+        costo === undefined ||
+        Number(item.costoInicial) === Number(costo);
+      const okEstado =
+        !estado ||
+        (item.estadoRegistro || '').toUpperCase() === estado;
+
+      return okGrupo && okAux && okOfi && okResp && okCod && okCosto && okEstado;
+    });
+
+    this.candidatoBusqueda = this.resultadosBusqueda[0] ?? null;
+  }
+
+  confirmarSeleccionBusqueda(): void {
+    if (!this.candidatoBusqueda) return;
+    this.seleccionarActivo(this.candidatoBusqueda);
+    this.cerrarBusquedaAvanzada();
+  }
+
+  obtenerNombreGrupoModal(id?: number): string {
+    if (!id) return '';
+    return this.grupos.find((g) => Number(g.id) === Number(id))?.nombre ?? String(id);
+  }
+
+  obtenerNombreAuxiliarModal(id?: number): string {
+    if (!id) return '';
+    return this.auxiliares.find((a) => Number(a.id) === Number(id))?.nombre ?? String(id);
+  }
+
+  obtenerVidaUtilModal(id?: number): string {
+    if (!id) return '';
+    const g = this.grupos.find((item) => Number(item.id) === Number(id));
+    return g?.vidaUtilAnios != null ? `${g.vidaUtilAnios}` : '';
+  }
+
+  obtenerNombreOficinaModal(id?: number): string {
+    if (!id) return '';
+    return this.oficinas.find((o) => Number(o.id) === Number(id))?.nombre ?? String(id);
+  }
+
+  obtenerNombreResponsableModal(id?: number): string {
+    if (!id) return '';
+    return this.responsables.find((r) => Number(r.id) === Number(id))?.nombreCompleto ?? String(id);
   }
 
   aprobarSeleccionado(): void {
@@ -294,7 +478,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         this.seleccionado = aprobado;
         this.form = { ...aprobado, factorActual: (aprobado as any).factorActual ?? 1 };
         this.sincronizarPartesFecha(this.form.fechaIncorporacion);
-        this.cargarActivos();
+        this.cargarActivos(aprobado.id);
       },
       error: (err) => this.mostrarError(err)
     });
@@ -318,6 +502,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
 
   abrirTransferencia(): void {
     if (!this.seleccionado?.id) return;
+    this.limpiarMensajes();
     this.transferForm = {
       oficinaId: this.seleccionado.oficinaId,
       responsableId: this.seleccionado.responsableId,
@@ -341,7 +526,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         this.mensajeExito = `Transferencia registrada para ${actualizado.codigo}.`;
         this.seleccionado = actualizado;
         this.form = { ...actualizado, factorActual: (actualizado as any).factorActual ?? 1 };
-        this.cargarActivos();
+        this.cargarActivos(actualizado.id);
       },
       error: (err) => this.mostrarError(err)
     });
@@ -349,6 +534,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
 
   abrirBaja(): void {
     if (!this.seleccionado?.id) return;
+    this.limpiarMensajes();
     this.bajaForm = {
       fechaBaja: new Date().toISOString().substring(0, 10),
       motivoBaja: 'Disposición definitiva de bienes',
@@ -365,7 +551,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         this.mensajeExito = `Activo ${dadoDeBaja.codigo} dado de baja.`;
         this.seleccionado = dadoDeBaja;
         this.form = { ...dadoDeBaja, factorActual: (dadoDeBaja as any).factorActual ?? 1 };
-        this.cargarActivos();
+        this.cargarActivos(dadoDeBaja.id);
       },
       error: (err) => this.mostrarError(err)
     });
@@ -380,6 +566,18 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         next: (res) => (this.depreciacion = res),
         error: () => (this.depreciacion = null)
       });
+  }
+
+  private nuevosCriteriosVacios(): CriteriosBusquedaAvanzada {
+    return {
+      grupoId: null,
+      auxiliarId: null,
+      oficinaId: null,
+      responsableId: null,
+      codigo: '',
+      costo: null,
+      estadoRegistro: ''
+    };
   }
 
   private sincronizarPartesFecha(fechaIso?: string): void {

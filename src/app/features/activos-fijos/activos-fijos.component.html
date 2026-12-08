@@ -421,7 +421,12 @@
         >
           Guardar
         </button>
-        <button type="button" class="btn-siaf" (click)="iniciarNuevo()" [disabled]="modo !== 'VER' || !seleccionado">
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="abrirDuplicar()"
+          [disabled]="modo !== 'VER' || !seleccionado"
+        >
           Duplicar
         </button>
         <button
@@ -432,7 +437,7 @@
         >
           Transferir
         </button>
-        <button type="button" class="btn-siaf" (click)="cargarActivos()">
+        <button type="button" class="btn-siaf" (click)="abrirBusquedaAvanzada()" [disabled]="modo !== 'VER'">
           Buscar
         </button>
         <button
@@ -523,6 +528,180 @@
       >
         Aprobar
       </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Duplicación estilo vSIAF -->
+<div *ngIf="modalDuplicar" class="siaf-modal-backdrop">
+  <div class="siaf-modal-box duplicar-modal-box">
+    <div class="siaf-modal-header">
+      <span>DUPLICACION</span>
+      <button type="button" class="siaf-modal-close" (click)="cerrarDuplicar()">✕</button>
+    </div>
+
+    <div class="duplicar-cuerpo">
+      <label for="nuevoCodigoDuplicarInput">Nuevo Código:</label>
+      <input
+        id="nuevoCodigoDuplicarInput"
+        type="text"
+        class="inp editable flex-1"
+        [(ngModel)]="nuevoCodigoDuplicar"
+        (keyup.enter)="confirmarDuplicar()"
+        placeholder="Ingrese nuevo código único"
+      />
+    </div>
+
+    <div class="siaf-modal-footer">
+      <button
+        type="button"
+        class="btn-siaf btn-primario"
+        [disabled]="duplicando || !nuevoCodigoDuplicar.trim()"
+        (click)="confirmarDuplicar()"
+      >
+        {{ duplicando ? 'Duplicando...' : 'Aceptar' }}
+      </button>
+      <button type="button" class="btn-siaf" [disabled]="duplicando" (click)="cerrarDuplicar()">
+        Cancelar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Selección de Criterio de Búsqueda estilo vSIAF -->
+<div *ngIf="modalBuscar" class="siaf-modal-backdrop">
+  <div class="siaf-modal-box buscar-criterio-modal-box">
+    <div class="siaf-modal-header">
+      <span>selección de criterio</span>
+      <button type="button" class="siaf-modal-close" (click)="cerrarBusquedaAvanzada()">✕</button>
+    </div>
+
+    <div class="criterio-cuerpo">
+      <div class="criterio-titulo">SELECCIÓN DE CRITERIO DE BÚSQUEDA</div>
+
+      <div class="criterio-filtros-grid">
+        <div class="criterio-col">
+          <div class="criterio-col-header">Grupo Contable</div>
+          <select class="inp transf-select" [(ngModel)]="criteriosBusqueda.grupoId">
+            <option [ngValue]="null">-- Todos --</option>
+            <option *ngFor="let g of grupos" [ngValue]="g.id">{{ g.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="criterio-col">
+          <div class="criterio-col-header">Auxiliar</div>
+          <select class="inp transf-select" [(ngModel)]="criteriosBusqueda.auxiliarId">
+            <option [ngValue]="null">-- Todos --</option>
+            <option *ngFor="let a of auxiliares" [ngValue]="a.id">{{ a.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="criterio-col">
+          <div class="criterio-col-header">Oficina</div>
+          <select class="inp transf-select" [(ngModel)]="criteriosBusqueda.oficinaId">
+            <option [ngValue]="null">-- Todas --</option>
+            <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
+          </select>
+        </div>
+
+        <div class="criterio-col">
+          <div class="criterio-col-header">Responsable</div>
+          <select class="inp transf-select" [(ngModel)]="criteriosBusqueda.responsableId">
+            <option [ngValue]="null">-- Todos --</option>
+            <option *ngFor="let r of responsables" [ngValue]="r.id">{{ r.nombreCompleto }}</option>
+          </select>
+        </div>
+
+        <div class="criterio-col">
+          <div class="criterio-col-header">Código</div>
+          <input
+            type="text"
+            class="inp transf-select"
+            [(ngModel)]="criteriosBusqueda.codigo"
+            (keyup.enter)="ejecutarBusquedaAvanzada()"
+            placeholder="Código..."
+          />
+        </div>
+
+        <div class="criterio-col">
+          <div class="criterio-col-header">Costo</div>
+          <input
+            type="number"
+            step="0.01"
+            class="inp transf-select"
+            [(ngModel)]="criteriosBusqueda.costo"
+            (keyup.enter)="ejecutarBusquedaAvanzada()"
+            placeholder="0.00"
+          />
+        </div>
+
+        <div class="criterio-col">
+          <div class="criterio-col-header">Estado Registro</div>
+          <select class="inp transf-select" [(ngModel)]="criteriosBusqueda.estadoRegistro">
+            <option value="">-- Todos --</option>
+            <option value="ELABORADO">ELABORADO</option>
+            <option value="APROBADO">APROBADO</option>
+            <option value="BAJA">BAJA</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="criterio-acciones-fila">
+        <button type="button" class="btn-siaf" (click)="limpiarBusquedaAvanzada()">Limpiar</button>
+        <button type="button" class="btn-siaf btn-primario" (click)="ejecutarBusquedaAvanzada()">Buscar</button>
+      </div>
+
+      <div class="criterio-titulo">REGISTROS ENCONTRADOS</div>
+      <div class="criterio-grilla-wrap">
+        <table class="grilla-siaf">
+          <thead>
+            <tr>
+              <th>UNIDAD</th>
+              <th>CÓDIGO</th>
+              <th>CODCONT</th>
+              <th>AUXILIAR</th>
+              <th>VIDA UTIL</th>
+              <th>OFICINA</th>
+              <th>RESPONSABLE</th>
+              <th>COSTO</th>
+              <th>ESTADO</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr
+              *ngFor="let item of resultadosBusqueda"
+              [class.seleccionada]="candidatoBusqueda?.id === item.id"
+              (click)="candidatoBusqueda = item"
+              (dblclick)="confirmarSeleccionBusqueda()"
+            >
+              <td>{{ item.unidadId || unidadId || '001' }}</td>
+              <td>{{ item.codigo }}</td>
+              <td>{{ obtenerNombreGrupoModal(item.grupoContableId) }}</td>
+              <td>{{ obtenerNombreAuxiliarModal(item.auxiliarId) }}</td>
+              <td>{{ obtenerVidaUtilModal(item.grupoContableId) }}</td>
+              <td>{{ obtenerNombreOficinaModal(item.oficinaId) }}</td>
+              <td>{{ obtenerNombreResponsableModal(item.responsableId) }}</td>
+              <td>{{ item.costoInicial | number: '1.2-2' }}</td>
+              <td>{{ item.estadoRegistro || 'ELABORADO' }}</td>
+            </tr>
+            <tr *ngIf="resultadosBusqueda.length === 0">
+              <td colspan="9" class="fila-vacia">No se encontraron activos con los criterios seleccionados.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="siaf-modal-footer criterio-footer">
+      <button
+        type="button"
+        class="btn-siaf btn-primario"
+        [disabled]="!candidatoBusqueda"
+        (click)="confirmarSeleccionBusqueda()"
+      >
+        Aceptar
+      </button>
+      <button type="button" class="btn-siaf" (click)="cerrarBusquedaAvanzada()">Salir</button>
     </div>
   </div>
 </div>

@@ -548,6 +548,101 @@
   border-top: 1px solid #cbd5e1;
 }
 
+/* --- Modal Duplicación --- */
+.duplicar-modal-box {
+  width: min(430px, 94vw);
+  background: #e6ecf2;
+  border: 2px solid #2b4c7e;
+}
+
+.duplicar-cuerpo {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #e6ecf2;
+
+  label {
+    font-weight: 700;
+    color: #0b3c78;
+  }
+}
+
+/* --- Modal Selección de Criterio de Búsqueda (BUSCAR) --- */
+.buscar-criterio-modal-box {
+  width: min(940px, 96vw);
+  background: #e9ecf1;
+  border: 2px solid #2b4c7e;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+}
+
+.criterio-cuerpo {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: #e9ecf1;
+}
+
+.criterio-titulo {
+  font-weight: 700;
+  color: #0b3c78;
+  font-size: 12px;
+}
+
+.criterio-filtros-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+
+  @media (max-width: 820px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.criterio-col {
+  display: flex;
+  flex-direction: column;
+
+  .criterio-col-header {
+    background: #1d4e89;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 11px;
+    text-align: center;
+    padding: 4px 3px;
+    border: 1px solid #12355e;
+  }
+
+  .inp,
+  select {
+    width: 100%;
+    box-sizing: border-box;
+    border-top: none;
+  }
+}
+
+.criterio-acciones-fila {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.criterio-grilla-wrap {
+  max-height: 210px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #8c96a4;
+}
+
+.criterio-footer {
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #dce3ea;
+}
+
+/* --- Modal Transferencia --- */
 .transferencia-modal-box {
   width: min(560px, 95vw);
   background: #e6ecf2;
