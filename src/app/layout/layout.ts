@@ -97,24 +97,23 @@ export class Layout {
   }
 
   private cargarCatalogos(): void {
-    // Ajusta estas rutas si en tu backend se llaman distinto (por ejemplo /grupos-contables o /auxiliares)
     this.http
-      .get<any[]>(`${this.apiUrl}/grupos-contables`)
+      .get<any[]>(`${this.apiUrl}/catalogo/grupos-contables`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.grupos.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/auxiliares`)
+      .get<any[]>(`${this.apiUrl}/catalogo/auxiliares`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.auxiliares.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/oficinas`)
+      .get<any[]>(`${this.apiUrl}/catalogo/oficinas`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.oficinas.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/responsables`)
+      .get<any[]>(`${this.apiUrl}/catalogo/responsables`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.responsables.set(Array.isArray(data) ? data : []));
   }
