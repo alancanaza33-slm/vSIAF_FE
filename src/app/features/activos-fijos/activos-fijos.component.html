@@ -1,12 +1,12 @@
 <div class="siaf-popup-backdrop">
-  <div class="siaf-window siaf-popup-window">
+  <div class="siaf-window siaf-popup-window vsiaf-clasico">
     <div class="siaf-titlebar">
-      <span>ADMINISTRACIÓN DE ACTIVOS FIJOS</span>
+      <span>ADMINISTRACION DE ACTIVOS FIJOS</span>
       <button type="button" class="siaf-titlebar-close" (click)="cerrar.emit()">✕</button>
     </div>
 
     <div class="siaf-banner">
-      <div class="siaf-unidad">UNIDAD: {{ unidadLabel }}</div>
+      <div class="siaf-unidad">{{ unidadLabel }}</div>
       <div class="siaf-banner-title">ACTIVOS FIJOS</div>
     </div>
 
@@ -31,12 +31,13 @@
     </div>
 
     <div class="layout-principal">
-      <!-- Ficha principal -->
+      <!-- Ficha principal estilo vSIAF -->
       <div class="ficha-panel">
-        <div class="fila-superior">
-          <div class="grupo-campos">
+        <!-- Bloque 1: Código, Código ADI, Incorporación (DD / MM / AAAA) e Índice UFV -->
+        <div class="bloque-encabezado">
+          <div class="col-izq-enc">
             <div class="fila">
-              <label class="lbl">CÓDIGO:</label>
+              <label class="lbl">CODIGO:</label>
               <input
                 type="text"
                 class="inp codigo-inp"
@@ -44,7 +45,9 @@
                 [readonly]="modo !== 'NUEVO'"
                 [class.editable]="modo === 'NUEVO'"
               />
-              <label class="lbl-corto">CÓD. ADI:</label>
+            </div>
+            <div class="fila">
+              <label class="lbl">CODIGO ADI:</label>
               <input
                 type="text"
                 class="inp cod-adi-inp"
@@ -53,217 +56,351 @@
                 [class.editable]="modo !== 'VER' && !esBaja"
               />
             </div>
-
-            <div class="fila">
-              <label class="lbl">DESCRIPCIÓN:</label>
-              <input
-                type="text"
-                class="inp flex-1"
-                [(ngModel)]="form.descripcion"
-                [readonly]="modo === 'VER' || esBaja"
-                [class.editable]="modo !== 'VER' && !esBaja"
-              />
-            </div>
-
-            <div class="fila">
-              <label class="lbl">GRUPO:</label>
-              <select
-                class="inp flex-1"
-                [(ngModel)]="form.grupoContableId"
-                (change)="onGrupoChange()"
-                [disabled]="modo !== 'NUEVO'"
-              >
-                <option *ngFor="let g of grupos" [ngValue]="g.id">{{ g.nombre }}</option>
-              </select>
-            </div>
-
-            <div class="fila">
-              <label class="lbl">AUXILIAR:</label>
-              <select
-                class="inp flex-1"
-                [(ngModel)]="form.auxiliarId"
-                [disabled]="modo !== 'NUEVO'"
-              >
-                <option *ngFor="let a of auxiliaresFiltrados" [ngValue]="a.id">
-                  {{ a.nombre }}
-                </option>
-              </select>
-            </div>
-
-            <div class="fila">
-              <label class="lbl">OFICINA:</label>
-              <select
-                class="inp flex-1"
-                [(ngModel)]="form.oficinaId"
-                (change)="onOficinaChange()"
-                [disabled]="modo !== 'NUEVO'"
-              >
-                <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
-              </select>
-            </div>
-
-            <div class="fila">
-              <label class="lbl">RESPONSABLE:</label>
-              <select
-                class="inp flex-1"
-                [(ngModel)]="form.responsableId"
-                [disabled]="modo !== 'NUEVO'"
-              >
-                <option *ngFor="let r of responsablesFiltrados" [ngValue]="r.id">
-                  {{ r.nombreCompleto }}
-                </option>
-              </select>
-            </div>
-
-            <div class="fila">
-              <label class="lbl">CARGO:</label>
-              <input type="text" class="inp flex-1" [value]="cargoResponsableActual" readonly />
-            </div>
-
-            <div class="fila">
-              <label class="lbl">ESTADO BIEN:</label>
-              <select
-                class="inp estado-sel"
-                [(ngModel)]="form.estado"
-                [disabled]="modo === 'VER' || esBaja"
-              >
-                <option value="BUENO">BUENO</option>
-                <option value="REGULAR">REGULAR</option>
-                <option value="MALO">MALO</option>
-              </select>
-            </div>
-
-            <div class="fila">
-              <label class="lbl">OBSERVACIONES:</label>
-              <textarea
-                rows="2"
-                class="inp flex-1"
-                [(ngModel)]="form.observaciones"
-                [readonly]="modo === 'VER' || esBaja"
-                [class.editable]="modo !== 'VER' && !esBaja"
-              ></textarea>
-            </div>
           </div>
 
-          <div class="columna-derecha">
-            <div class="fila-check">
-              <label>
-                <input
-                  type="checkbox"
-                  [(ngModel)]="form.depreciar"
-                  [disabled]="modo !== 'NUEVO'"
-                />
-                DEPRECIAR
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  [(ngModel)]="form.actualizar"
-                  [disabled]="modo !== 'NUEVO'"
-                />
-                ACTUALIZAR
-              </label>
-            </div>
-
-            <div
-              class="estado-registro-box"
-              [class.aprobado]="esAprobado"
-              [class.baja]="esBaja"
-            >
-              {{ form.estadoRegistro || 'ELABORADO' }}
-            </div>
-
-            <div class="fila">
-              <label class="lbl-corto">INCORP.:</label>
+          <div class="col-der-enc">
+            <div class="fila fecha-partes">
+              <label class="lbl-fecha">INCORPORACION:</label>
               <input
-                type="date"
-                class="inp fecha-inp"
-                [(ngModel)]="form.fechaIncorporacion"
+                type="text"
+                maxlength="2"
+                placeholder="00"
+                class="inp parte-fecha"
+                [(ngModel)]="incorpDia"
                 [readonly]="modo !== 'NUEVO'"
+                [class.editable]="modo === 'NUEVO'"
               />
-            </div>
+              <input
+                type="text"
+                maxlength="2"
+                placeholder="00"
+                class="inp parte-fecha"
+                [(ngModel)]="incorpMes"
+                [readonly]="modo !== 'NUEVO'"
+                [class.editable]="modo === 'NUEVO'"
+              />
+              <input
+                type="text"
+                maxlength="4"
+                placeholder="0000"
+                class="inp parte-anio"
+                [(ngModel)]="incorpAnio"
+                [readonly]="modo !== 'NUEVO'"
+                [class.editable]="modo === 'NUEVO'"
+              />
 
-            <div class="fila">
-              <label class="lbl-corto">UFV INIC.:</label>
+              <label class="lbl-ufv">INDICE UFV:</label>
               <input
                 type="number"
                 step="0.00001"
-                class="inp num-inp"
+                class="inp ufv-inp"
                 [(ngModel)]="form.ufvInicial"
                 [readonly]="modo !== 'NUEVO'"
-              />
-            </div>
-
-            <div class="fila">
-              <label class="lbl-corto">ORG. FIN.:</label>
-              <input
-                type="text"
-                class="inp num-inp"
-                [(ngModel)]="form.organismoFinanciador"
-                [readonly]="modo === 'VER' || esBaja"
-                [class.editable]="modo !== 'VER' && !esBaja"
-              />
-            </div>
-
-            <div class="fila">
-              <label class="lbl-corto">RUBE:</label>
-              <input
-                type="text"
-                class="inp num-inp"
-                [(ngModel)]="form.rube"
-                [readonly]="modo === 'VER' || esBaja"
-                [class.editable]="modo !== 'VER' && !esBaja"
-              />
-            </div>
-
-            <div class="fila">
-              <label class="lbl-corto">N° CONV.:</label>
-              <input
-                type="text"
-                class="inp num-inp"
-                [(ngModel)]="form.nroConvenio"
-                [readonly]="modo === 'VER' || esBaja"
-                [class.editable]="modo !== 'VER' && !esBaja"
+                [class.editable]="modo === 'NUEVO'"
               />
             </div>
           </div>
         </div>
 
-        <!-- Valores y depreciación -->
-        <div class="panel-valores">
-          <div class="fila">
-            <label class="lbl">COSTO INICIAL:</label>
-            <input
-              type="number"
-              step="0.01"
-              class="inp num-inp"
-              [(ngModel)]="form.costoInicial"
-              [readonly]="modo !== 'NUEVO'"
-            />
+        <!-- Bloque 2: Clasificación, asignación, estado, financiamiento y costos -->
+        <div class="bloque-cuerpo">
+          <div class="fila-superior">
+            <div class="grupo-campos">
+              <div class="fila">
+                <label class="lbl">DESCRIPCION:</label>
+                <input
+                  type="text"
+                  class="inp flex-1"
+                  [(ngModel)]="form.descripcion"
+                  [readonly]="modo === 'VER' || esBaja"
+                  [class.editable]="modo !== 'VER' && !esBaja"
+                />
+              </div>
 
-            <label class="lbl-corto">UFV ACT.:</label>
+              <div class="fila">
+                <label class="lbl">GRUPO:</label>
+                <select
+                  class="inp flex-1"
+                  [(ngModel)]="form.grupoContableId"
+                  (change)="onGrupoChange()"
+                  [disabled]="modo !== 'NUEVO'"
+                >
+                  <option *ngFor="let g of grupos" [ngValue]="g.id">{{ g.nombre }}</option>
+                </select>
+              </div>
+
+              <div class="fila">
+                <label class="lbl">AUXILIAR:</label>
+                <select
+                  class="inp flex-1"
+                  [(ngModel)]="form.auxiliarId"
+                  [disabled]="modo !== 'NUEVO'"
+                >
+                  <option *ngFor="let a of auxiliaresFiltrados" [ngValue]="a.id">
+                    {{ a.nombre }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="fila">
+                <label class="lbl">OFICINA:</label>
+                <select
+                  class="inp flex-1"
+                  [(ngModel)]="form.oficinaId"
+                  (change)="onOficinaChange()"
+                  [disabled]="modo !== 'NUEVO'"
+                >
+                  <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
+                </select>
+              </div>
+
+              <div class="fila">
+                <label class="lbl">RESPONSABLE:</label>
+                <select
+                  class="inp flex-1"
+                  [(ngModel)]="form.responsableId"
+                  [disabled]="modo !== 'NUEVO'"
+                >
+                  <option *ngFor="let r of responsablesFiltrados" [ngValue]="r.id">
+                    {{ r.nombreCompleto }}
+                  </option>
+                </select>
+              </div>
+
+              <div class="fila">
+                <label class="lbl">CARGO:</label>
+                <input type="text" class="inp flex-1" [value]="cargoResponsableActual" readonly />
+              </div>
+
+              <div class="fila">
+                <label class="lbl">ESTADO ACTIVO:</label>
+                <select
+                  class="inp estado-sel"
+                  [(ngModel)]="form.estado"
+                  [disabled]="modo === 'VER' || esBaja"
+                >
+                  <option value="BUENO">Bueno</option>
+                  <option value="REGULAR">Regular</option>
+                  <option value="MALO">Malo</option>
+                </select>
+              </div>
+
+              <div class="fila">
+                <label class="lbl">OBSERVACIONES:</label>
+                <textarea
+                  rows="2"
+                  class="inp flex-1"
+                  [(ngModel)]="form.observaciones"
+                  [readonly]="modo === 'VER' || esBaja"
+                  [class.editable]="modo !== 'VER' && !esBaja"
+                ></textarea>
+              </div>
+            </div>
+
+            <div class="columna-derecha">
+              <div class="fila-check">
+                <label>
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="form.depreciar"
+                    [disabled]="modo !== 'NUEVO'"
+                  />
+                  DEPRECIAR
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    [(ngModel)]="form.actualizar"
+                    [disabled]="modo !== 'NUEVO'"
+                  />
+                  ACTUALIZAR
+                </label>
+              </div>
+
+              <div
+                class="estado-registro-box"
+                [class.aprobado]="esAprobado"
+                [class.baja]="esBaja"
+              >
+                {{ form.estadoRegistro || 'ELABORADO' }}
+              </div>
+
+              <div class="fila">
+                <label class="lbl-corto">ID BIEN:</label>
+                <input
+                  type="text"
+                  class="inp num-inp"
+                  [(ngModel)]="form.idBien"
+                  [readonly]="modo === 'VER' || esBaja"
+                  [class.editable]="modo !== 'VER' && !esBaja"
+                />
+              </div>
+
+              <div class="fila">
+                <label class="lbl-corto">ORG.FINANCIADOR:</label>
+                <input
+                  type="text"
+                  class="inp num-inp"
+                  [(ngModel)]="form.organismoFinanciador"
+                  [readonly]="modo === 'VER' || esBaja"
+                  [class.editable]="modo !== 'VER' && !esBaja"
+                />
+              </div>
+
+              <div class="fila">
+                <label class="lbl-corto">NRO CONVENIO:</label>
+                <input
+                  type="text"
+                  class="inp num-inp"
+                  [(ngModel)]="form.nroConvenio"
+                  [readonly]="modo === 'VER' || esBaja"
+                  [class.editable]="modo !== 'VER' && !esBaja"
+                />
+              </div>
+
+              <div class="fila">
+                <label class="lbl-corto">RUBE:</label>
+                <input
+                  type="text"
+                  class="inp num-inp"
+                  [(ngModel)]="form.rube"
+                  [readonly]="modo === 'VER' || esBaja"
+                  [class.editable]="modo !== 'VER' && !esBaja"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Fila de costos y factor -->
+          <div class="fila-costos">
+            <div class="campo-costo">
+              <label>COSTO INICIAL</label>
+              <input
+                type="number"
+                step="0.01"
+                class="inp num-inp"
+                [(ngModel)]="form.costoInicial"
+                [readonly]="modo !== 'NUEVO'"
+                [class.editable]="modo === 'NUEVO'"
+              />
+            </div>
+
+            <div class="campo-costo">
+              <label>DEP ACU INICIAL</label>
+              <input
+                type="number"
+                step="0.01"
+                class="inp num-inp"
+                [(ngModel)]="form.depAcumuladaInicial"
+                [readonly]="modo !== 'NUEVO'"
+              />
+            </div>
+
+            <div class="campo-costo">
+              <label>FACTOR ACTUAL</label>
+              <input
+                type="number"
+                step="0.000001"
+                class="inp num-inp"
+                [(ngModel)]="form.factorActual"
+                readonly
+              />
+            </div>
+
+            <div class="campo-costo derecha">
+              <label>VALOR ACTUAL:</label>
+              <input
+                type="text"
+                class="inp num-inp"
+                [value]="depreciacion ? (depreciacion.valorActualizadoUfv | number: '1.2-2') : '0.00'"
+                readonly
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Bloque 3: Vida útil, depreciación y CALCULADOS A -->
+        <div class="bloque-calculos">
+          <div class="fila-metricas">
+            <div class="metrica-grupo">
+              <label>VIDA</label>
+              <input
+                type="text"
+                class="inp mini-inp"
+                [value]="depreciacion?.vidaUtilAnios ?? '0.0'"
+                readonly
+              />
+              <span>Años</span>
+              <input type="text" class="inp mini-inp" value="0" readonly />
+              <span>dias</span>
+            </div>
+
+            <div class="metrica-grupo">
+              <label>% DEPRECIA.</label>
+              <input
+                type="text"
+                class="inp mini-inp"
+                [value]="depreciacion?.porcentajeDepreciacion ?? '0.00'"
+                readonly
+              />
+            </div>
+
+            <div class="metrica-grupo">
+              <label>DEP.GESTION</label>
+              <input
+                type="text"
+                class="inp num-inp"
+                [value]="depreciacion ? (depreciacion.depreciacionGestion | number: '1.2-2') : '0.00'"
+                readonly
+              />
+            </div>
+
+            <div class="metrica-col-der">
+              <div class="fila">
+                <label>DEP.ACUMULADA:</label>
+                <input
+                  type="text"
+                  class="inp num-inp"
+                  [value]="depreciacion ? (depreciacion.depreciacionAcumulada | number: '1.2-2') : '0.00'"
+                  readonly
+                />
+              </div>
+              <div class="fila">
+                <label>VALOR NETO:</label>
+                <input
+                  type="text"
+                  class="inp num-inp"
+                  [value]="depreciacion ? (depreciacion.valorNetoEnLibros | number: '1.2-2') : '0.00'"
+                  readonly
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="fila-calculados-a">
+            <span class="lbl-calc-a">CALCULADOS A:</span>
+            <label>DIA</label>
+            <input type="text" maxlength="2" class="inp parte-fecha" [(ngModel)]="calcDia" />
+            <label>MES</label>
+            <input type="text" maxlength="2" class="inp parte-fecha" [(ngModel)]="calcMes" />
+            <input type="text" class="inp mes-nombre-inp" [value]="nombreMesCalculado" readonly />
+            <label>AÑO</label>
+            <input type="text" maxlength="4" class="inp parte-anio" [(ngModel)]="calcAnio" />
+            <label>UFV:</label>
             <input
               type="number"
               step="0.00001"
-              class="inp num-inp"
-              [(ngModel)]="ufvConsulta"
+              class="inp ufv-inp"
+              [(ngModel)]="calcUfv"
               (change)="consultarDepreciacion()"
             />
-            <button type="button" class="btn-siaf" (click)="consultarDepreciacion()">
-              Calcular
-            </button>
-          </div>
-
-          <div *ngIf="depreciacion" class="fila resumen-calc">
-            <span><strong>Valor Act.:</strong> {{ depreciacion.valorActualizadoUfv | number: '1.2-2' }}</span>
-            <span><strong>Dep. Acum.:</strong> {{ depreciacion.depreciacionAcumulada | number: '1.2-2' }}</span>
-            <span><strong>Valor Neto:</strong> {{ depreciacion.valorNetoEnLibros | number: '1.2-2' }}</span>
-            <span><strong>Vida Útil:</strong> {{ depreciacion.vidaUtilAnios }} años</span>
+            <button type="button" class="btn-siaf" (click)="setCalculadosHoy()">Hoy</button>
+            <button type="button" class="btn-siaf" (click)="consultarDepreciacion()">Calcular</button>
           </div>
         </div>
       </div>
 
-      <!-- Botonera lateral derecha -->
+      <!-- Botonera lateral derecha estilo vSIAF -->
       <div class="botones-laterales">
         <button type="button" class="btn-siaf" (click)="iniciarNuevo()" [disabled]="modo !== 'VER'">
           Nuevo
@@ -284,8 +421,8 @@
         >
           Guardar
         </button>
-        <button type="button" class="btn-siaf" (click)="cancelar()" [disabled]="modo === 'VER'">
-          Cancelar
+        <button type="button" class="btn-siaf" (click)="iniciarNuevo()" [disabled]="modo !== 'VER' || !seleccionado">
+          Duplicar
         </button>
         <button
           type="button"
@@ -295,13 +432,8 @@
         >
           Transferir
         </button>
-        <button
-          type="button"
-          class="btn-siaf"
-          (click)="abrirBaja()"
-          [disabled]="modo !== 'VER' || !seleccionado || esBaja"
-        >
-          Dar de Baja
+        <button type="button" class="btn-siaf" (click)="cargarActivos()">
+          Buscar
         </button>
         <button
           type="button"
@@ -310,6 +442,12 @@
           [disabled]="modo !== 'VER' || !seleccionado || !esElaborado"
         >
           Eliminar
+        </button>
+        <button type="button" class="btn-siaf" (click)="cancelar()" [disabled]="modo === 'VER'">
+          Cancel
+        </button>
+        <button type="button" class="btn-siaf btn-salir" (click)="cerrar.emit()">
+          Salir
         </button>
       </div>
     </div>
@@ -345,8 +483,38 @@
       </table>
     </div>
 
-    <!-- Pie de ventana -->
+    <!-- Pie de ventana con navegación y aprobación -->
     <div class="footer-acciones">
+      <div class="nav-registros">
+        <button type="button" class="btn-siaf" (click)="activos[0] && seleccionarActivo(activos[0])" [disabled]="!activos.length">
+          Primero
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="seleccionado && activos.indexOf(seleccionado) > 0 && seleccionarActivo(activos[activos.indexOf(seleccionado) - 1])"
+          [disabled]="!seleccionado || activos.indexOf(seleccionado) <= 0"
+        >
+          Anterior
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="seleccionado && activos.indexOf(seleccionado) < activos.length - 1 && seleccionarActivo(activos[activos.indexOf(seleccionado) + 1])"
+          [disabled]="!seleccionado || activos.indexOf(seleccionado) >= activos.length - 1"
+        >
+          Siguiente
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="activos.length && seleccionarActivo(activos[activos.length - 1])"
+          [disabled]="!activos.length"
+        >
+          Último
+        </button>
+      </div>
+
       <button
         type="button"
         class="btn-siaf btn-aprobar"
@@ -355,7 +523,6 @@
       >
         Aprobar
       </button>
-      <button type="button" class="btn-siaf btn-salir" (click)="cerrar.emit()">Salir</button>
     </div>
   </div>
 </div>

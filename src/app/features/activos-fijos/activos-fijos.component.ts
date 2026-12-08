@@ -16,7 +16,7 @@ import {
 })
 export class ActivosFijosComponent implements OnInit, OnChanges {
   @Input() unidadId = 1;
-  @Input() unidadLabel = '025 - GACETA OFICIAL DE BOLIVIA';
+  @Input() unidadLabel = 'UNIDAD: 12   UATF';
   @Input() usuarioActual = 'admin';
   @Input() grupos: any[] = [];
   @Input() auxiliares: any[] = [];
@@ -26,9 +26,23 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
 
   activos: ActivoFijoDTO[] = [];
   seleccionado: ActivoFijoDTO | null = null;
-  form: ActivoFijoDTO = this.nuevoFormVacio();
+  form: ActivoFijoDTO & {
+    idBien?: string;
+    factorActual?: number;
+  } = this.nuevoFormVacio();
   depreciacion: DepreciacionResponseDTO | null = null;
   ufvConsulta: number | null = null;
+
+  // Incorporación dividida en DD / MM / AAAA como en el vSIAF
+  incorpDia = '';
+  incorpMes = '';
+  incorpAnio = '';
+
+  // Bloque inferior "CALCULADOS A:"
+  calcDia = '';
+  calcMes = '';
+  calcAnio = '';
+  calcUfv: number | null = null;
 
   modo: 'VER' | 'NUEVO' | 'EDITAR' = 'VER';
   modalTransferencia = false;
@@ -46,9 +60,15 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
   mensajeExito = '';
   errorModal = '';
 
+  private static readonly MESES = [
+    'ENERO', 'FEBRERO', 'MARZO', 'ABRIL', 'MAYO', 'JUNIO',
+    'JULIO', 'AGOSTO', 'SEPTIEMBRE', 'OCTUBRE', 'NOVIEMBRE', 'DICIEMBRE'
+  ];
+
   constructor(private activoService: ActivoFijoService) {}
 
   ngOnInit(): void {
+    this.setCalculadosHoy();
     this.cargarActivos();
   }
 
@@ -62,6 +82,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     ) {
       if (this.modo === 'NUEVO' && !this.seleccionado) {
         this.form = this.nuevoFormVacio();
+        this.sincronizarPartesFecha(this.form.fechaIncorporacion);
       }
     }
   }
@@ -90,6 +111,11 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     return resp?.cargo ?? '';
   }
 
+  get nombreMesCalculado(): string {
+    const idx = Number(this.calcMes) - 1;
+    return idx >= 0 && idx < 12 ? ActivosFijosComponent.MESES[idx] : '';
+  }
+
   get esAprobado(): boolean {
     return (this.form.estadoRegistro || '').toUpperCase() === 'APROBADO';
   }
@@ -100,6 +126,16 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
 
   get esElaborado(): boolean {
     return !this.esAprobado && !this.esBaja;
+  }
+
+  setCalculadosHoy(): void {
+    const hoy = new Date();
+    this.calcDia = String(hoy.getDate()).padStart(2, '0');
+    this.calcMes = String(hoy.getMonth() + 1).padStart(2, '0');
+    this.calcAnio = String(hoy.getFullYear());
+    if (this.calcUfv == null && this.ufvConsulta != null) {
+      this.calcUfv = this.ufvConsulta;
+    }
   }
 
   onGrupoChange(): void {
@@ -144,7 +180,8 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
   seleccionarActivo(activo: ActivoFijoDTO): void {
     this.modo = 'VER';
     this.seleccionado = activo;
-    this.form = { ...activo };
+    this.form = { ...activo, factorActual: (activo as any).factorActual ?? 1 };
+    this.sincronizarPartesFecha(this.form.fechaIncorporacion);
     this.consultarDepreciacion();
   }
 
@@ -153,6 +190,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     this.modo = 'NUEVO';
     this.depreciacion = null;
     this.form = this.nuevoFormVacio();
+    this.sincronizarPartesFecha(this.form.fechaIncorporacion);
   }
 
   iniciarEditar(): void {
@@ -163,21 +201,31 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     }
     this.limpiarMensajes();
     this.modo = 'EDITAR';
-    this.form = { ...this.seleccionado };
+    this.form = { ...this.seleccionado, factorActual: (this.seleccionado as any).factorActual ?? 1 };
+    this.sincronizarPartesFecha(this.form.fechaIncorporacion);
   }
 
   cancelar(): void {
     this.limpiarMensajes();
     this.modo = 'VER';
     if (this.seleccionado) {
-      this.form = { ...this.seleccionado };
+      this.form = { ...this.seleccionado, factorActual: (this.seleccionado as any).factorActual ?? 1 };
+      this.sincronizarPartesFecha(this.form.fechaIncorporacion);
     } else {
       this.form = this.nuevoFormVacio();
+      this.sincronizarPartesFecha(this.form.fechaIncorporacion);
     }
   }
 
   guardar(): void {
     this.limpiarMensajes();
+    const fechaArmada = this.construirFechaIso();
+    if (!fechaArmada) {
+      this.errorModal = 'Ingrese una fecha de incorporación válida (Día, Mes y Año).';
+      return;
+    }
+
+    this.form.fechaIncorporacion = fechaArmada;
     this.form.usuarioMod = this.usuarioActual;
     this.form.unidadId = Number(this.form.unidadId || this.unidadId || 1);
     this.form.grupoContableId = Number(this.form.grupoContableId);
@@ -191,7 +239,8 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
           this.mensajeExito = `Activo ${creado.codigo} registrado en estado ELABORADO.`;
           this.modo = 'VER';
           this.seleccionado = creado;
-          this.form = { ...creado };
+          this.form = { ...creado, factorActual: (creado as any).factorActual ?? 1 };
+          this.sincronizarPartesFecha(this.form.fechaIncorporacion);
           this.cargarActivos();
           this.consultarDepreciacion();
         },
@@ -203,7 +252,8 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
           this.mensajeExito = `Activo ${actualizado.codigo} actualizado.`;
           this.modo = 'VER';
           this.seleccionado = actualizado;
-          this.form = { ...actualizado };
+          this.form = { ...actualizado, factorActual: (actualizado as any).factorActual ?? 1 };
+          this.sincronizarPartesFecha(this.form.fechaIncorporacion);
           this.cargarActivos();
           this.consultarDepreciacion();
         },
@@ -219,7 +269,8 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
       next: (aprobado) => {
         this.mensajeExito = `Activo ${aprobado.codigo} aprobado oficialmente.`;
         this.seleccionado = aprobado;
-        this.form = { ...aprobado };
+        this.form = { ...aprobado, factorActual: (aprobado as any).factorActual ?? 1 };
+        this.sincronizarPartesFecha(this.form.fechaIncorporacion);
         this.cargarActivos();
       },
       error: (err) => this.mostrarError(err)
@@ -234,6 +285,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         this.mensajeExito = 'Activo en estado ELABORADO eliminado.';
         this.seleccionado = null;
         this.form = this.nuevoFormVacio();
+        this.sincronizarPartesFecha(this.form.fechaIncorporacion);
         this.depreciacion = null;
         this.cargarActivos();
       },
@@ -258,7 +310,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         this.modalTransferencia = false;
         this.mensajeExito = `Transferencia registrada para ${actualizado.codigo}.`;
         this.seleccionado = actualizado;
-        this.form = { ...actualizado };
+        this.form = { ...actualizado, factorActual: (actualizado as any).factorActual ?? 1 };
         this.cargarActivos();
       },
       error: (err) => this.mostrarError(err)
@@ -282,7 +334,7 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
         this.modalBaja = false;
         this.mensajeExito = `Activo ${dadoDeBaja.codigo} dado de baja.`;
         this.seleccionado = dadoDeBaja;
-        this.form = { ...dadoDeBaja };
+        this.form = { ...dadoDeBaja, factorActual: (dadoDeBaja as any).factorActual ?? 1 };
         this.cargarActivos();
       },
       error: (err) => this.mostrarError(err)
@@ -291,15 +343,48 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
 
   consultarDepreciacion(): void {
     if (!this.seleccionado?.id) return;
+    const ufv = this.calcUfv ?? this.ufvConsulta ?? undefined;
     this.activoService
-      .calcularDepreciacion(this.seleccionado.id, this.ufvConsulta ?? undefined)
+      .calcularDepreciacion(this.seleccionado.id, ufv)
       .subscribe({
         next: (res) => (this.depreciacion = res),
         error: () => (this.depreciacion = null)
       });
   }
 
-  private nuevoFormVacio(): ActivoFijoDTO {
+  private sincronizarPartesFecha(fechaIso?: string): void {
+    if (!fechaIso) {
+      this.incorpDia = '';
+      this.incorpMes = '';
+      this.incorpAnio = '';
+      return;
+    }
+    const [anio, mes, dia] = fechaIso.substring(0, 10).split('-');
+    this.incorpDia = dia || '';
+    this.incorpMes = mes || '';
+    this.incorpAnio = anio || '';
+  }
+
+  private construirFechaIso(): string | null {
+    const diaNum = Number(this.incorpDia);
+    const mesNum = Number(this.incorpMes);
+    const anioNum = Number(this.incorpAnio);
+
+    if (
+      !Number.isInteger(diaNum) || diaNum < 1 || diaNum > 31 ||
+      !Number.isInteger(mesNum) || mesNum < 1 || mesNum > 12 ||
+      !Number.isInteger(anioNum) || anioNum < 1900 || anioNum > 2100
+    ) {
+      return null;
+    }
+
+    const dd = String(diaNum).padStart(2, '0');
+    const mm = String(mesNum).padStart(2, '0');
+    const aaaa = String(anioNum).padStart(4, '0');
+    return `${aaaa}-${mm}-${dd}`;
+  }
+
+  private nuevoFormVacio(): ActivoFijoDTO & { idBien?: string; factorActual?: number } {
     const grupoInicial = this.grupos[0]?.id ? Number(this.grupos[0].id) : (undefined as any);
     const auxDeGrupo = grupoInicial
       ? this.auxiliares.find(
@@ -315,10 +400,12 @@ export class ActivosFijosComponent implements OnInit, OnChanges {
     return {
       codigo: '',
       codigoAdi: '',
+      idBien: '',
       descripcion: '',
       fechaIncorporacion: new Date().toISOString().substring(0, 10),
       costoInicial: 0,
       depAcumuladaInicial: 0,
+      factorActual: 1,
       ufvInicial: null,
       estado: 'BUENO',
       estadoRegistro: 'ELABORADO',

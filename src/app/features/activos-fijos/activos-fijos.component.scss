@@ -19,7 +19,7 @@
 }
 
 .siaf-popup-window {
-  width: min(1040px, 97vw);
+  width: min(1080px, 97vw);
   max-height: 94vh;
   overflow-y: auto;
   border: 2px solid #3c5a82;
@@ -108,9 +108,80 @@
 
 .ficha-panel {
   flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bloque-encabezado,
+.bloque-cuerpo,
+.bloque-calculos {
   background: #f1f3f6;
-  border: 1px solid #b8c2ce;
-  padding: 8px;
+  border: 1px solid #94a3b8;
+  padding: 7px 8px;
+}
+
+.bloque-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.col-izq-enc {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.col-der-enc {
+  display: flex;
+  align-items: center;
+}
+
+.fecha-partes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.lbl-fecha {
+  font-weight: 700;
+  color: #0b3c78;
+  margin-right: 2px;
+}
+
+.lbl-ufv {
+  font-weight: 700;
+  color: #0b3c78;
+  margin-left: 8px;
+}
+
+.parte-fecha {
+  width: 34px;
+  text-align: center;
+}
+
+.parte-anio {
+  width: 52px;
+  text-align: center;
+}
+
+.ufv-inp {
+  width: 82px;
+  text-align: right;
+}
+
+.mes-nombre-inp {
+  width: 96px;
+  background: #e2e8f0;
+  font-weight: 600;
+}
+
+.mini-inp {
+  width: 52px;
+  text-align: right;
 }
 
 .fila-superior {
@@ -126,7 +197,7 @@
 }
 
 .columna-derecha {
-  width: 225px;
+  width: 235px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -153,7 +224,7 @@
   padding: 4px;
   border: 1px solid #94a3b8;
   background: #fef3c7;
-  color: #92400e;
+  color: #b91c1c;
 
   &.aprobado {
     background: #dcfce7;
@@ -169,13 +240,13 @@
 }
 
 .lbl {
-  width: 95px;
+  width: 102px;
   font-weight: 700;
   color: #0b3c78;
 }
 
 .lbl-corto {
-  width: 72px;
+  width: 92px;
   font-weight: 700;
   color: #0b3c78;
 }
@@ -198,19 +269,15 @@
 }
 
 .cod-adi-inp {
-  width: 90px;
+  width: 120px;
 }
 
 .estado-sel {
   width: 120px;
 }
 
-.fecha-inp {
-  width: 135px;
-}
-
 .num-inp {
-  width: 110px;
+  width: 105px;
   text-align: right;
 }
 
@@ -219,30 +286,97 @@
   border-color: #1d4ed8;
 }
 
-.panel-valores {
+.fila-costos {
   margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid #cbd5e1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.campo-costo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  label {
+    font-weight: 700;
+    color: #0b3c78;
+  }
+
+  &.derecha {
+    margin-left: auto;
+  }
+}
+
+.bloque-calculos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fila-metricas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.metrica-grupo {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+
+  label {
+    font-weight: 700;
+    color: #0b3c78;
+  }
+}
+
+.metrica-col-der {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  label {
+    width: 105px;
+    font-weight: 700;
+    color: #0b3c78;
+  }
+}
+
+.fila-calculados-a {
   padding-top: 6px;
   border-top: 1px solid #cbd5e1;
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
+
+  label {
+    font-weight: 700;
+    color: #0b3c78;
+  }
 }
 
-.resumen-calc {
-  gap: 14px;
-  font-size: 12px;
-  color: #0f172a;
+.lbl-calc-a {
+  font-weight: 700;
+  color: #0b3c78;
+  margin-right: 4px;
 }
 
 .botones-laterales {
-  width: 110px;
+  width: 112px;
   display: flex;
   flex-direction: column;
   gap: 5px;
 }
 
 .grilla-scroll {
-  max-height: 165px;
+  max-height: 150px;
   overflow-y: auto;
   background: #faf8dc;
   border: 1px solid #8c96a4;
@@ -288,11 +422,17 @@
 
 .footer-acciones {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 10px;
   background: #f1f3f6;
   border: 1px solid #b8c2ce;
   padding: 6px 10px;
+}
+
+.nav-registros {
+  display: flex;
+  gap: 6px;
 }
 
 .btn-siaf {
