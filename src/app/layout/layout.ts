@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/auth/auth.service';
+import { ActivosFijosComponent } from '../features/activos-fijos/activos-fijos.component';
 import { AboutDialog } from './about-dialog/about-dialog';
 
 interface MenuItem {
@@ -8,12 +9,12 @@ interface MenuItem {
   /** Índice de la letra subrayada (atajo). */
   mnemonic: number;
   route?: string;
-  action?: 'logout';
+  action?: 'logout' | 'activos-fijos';
 }
 
 @Component({
   selector: 'app-layout',
-  imports: [RouterOutlet, AboutDialog],
+  imports: [RouterOutlet, AboutDialog, ActivosFijosComponent],
   templateUrl: './layout.html',
   styleUrl: './layout.scss',
 })
@@ -24,6 +25,7 @@ export class Layout {
   protected readonly session = this.auth.session;
   protected readonly sidebarOpen = signal(false);
   protected readonly aboutOpen = signal(false);
+  protected readonly activosFijosOpen = signal(false);
   protected readonly active = signal<string | null>(null);
 
   private static readonly THEMES = [
@@ -45,7 +47,7 @@ export class Layout {
   }')`;
 
   protected readonly menu: MenuItem[] = [
-    { label: 'Activos Fijos', mnemonic: 0 },
+    { label: 'Activos Fijos', mnemonic: 0, action: 'activos-fijos' },
     { label: 'Grupos y Auxiliares', mnemonic: 0 },
     { label: 'Oficinas y Responsables', mnemonic: 0, route: '/oficinas-responsables' },
     { label: 'Generar Reportes', mnemonic: 8 },
@@ -63,6 +65,12 @@ export class Layout {
   protected select(item: MenuItem): void {
     if (item.action === 'logout') {
       this.logout();
+      return;
+    }
+    if (item.action === 'activos-fijos') {
+      this.active.set(item.label);
+      this.sidebarOpen.set(false);
+      this.activosFijosOpen.set(true);
       return;
     }
     this.active.set(item.label);

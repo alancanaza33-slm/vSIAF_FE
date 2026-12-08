@@ -73,3 +73,16 @@
 @if (aboutOpen()) {
   <app-about-dialog (closed)="aboutOpen.set(false)" />
 }
+
+@if (activosFijosOpen()) {
+  <app-activos-fijos
+    [unidadId]="session()?.unidad?.id ?? 1"
+    [unidadLabel]="
+      session()?.unidad
+        ? session()!.unidad!.codigo + ' - ' + session()!.unidad!.nombre
+        : 'UNIDAD'
+    "
+    [usuarioActual]="session()?.usuario ?? 'admin'"
+    (cerrar)="activosFijosOpen.set(false)"
+  />
+}
