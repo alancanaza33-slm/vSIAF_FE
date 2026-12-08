@@ -43,7 +43,6 @@
         </button>
       }
     </div>
-
   </nav>
 
   <div class="main">
@@ -57,6 +56,7 @@
         }
       </div>
     }
+
     <section class="content" [style.background-image]="background">
       <router-outlet />
     </section>
@@ -76,13 +76,17 @@
 
 @if (activosFijosOpen()) {
   <app-activos-fijos
-    [unidadId]="1"
+    [unidadId]="session()?.unidad?.id ?? 1"
     [unidadLabel]="
       session()?.unidad
         ? session()!.unidad!.codigo + ' - ' + session()!.unidad!.nombre
         : 'UNIDAD'
     "
     [usuarioActual]="session()?.usuario ?? 'admin'"
+    [grupos]="grupos()"
+    [auxiliares]="auxiliares()"
+    [oficinas]="oficinas()"
+    [responsables]="responsables()"
     (cerrar)="activosFijosOpen.set(false)"
   />
 }

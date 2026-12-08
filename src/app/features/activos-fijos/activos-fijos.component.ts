@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output } from '@angular/core';
+import { Component, EventEmitter, Input, OnChanges, OnInit, Output, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
@@ -14,7 +14,7 @@ import {
   templateUrl: './activos-fijos.component.html',
   styleUrls: ['./activos-fijos.component.scss']
 })
-export class ActivosFijosComponent implements OnInit {
+export class ActivosFijosComponent implements OnInit, OnChanges {
   @Input() unidadId = 1;
   @Input() unidadLabel = '025 - GACETA OFICIAL DE BOLIVIA';
   @Input() usuarioActual = 'admin';
@@ -52,18 +52,35 @@ export class ActivosFijosComponent implements OnInit {
     this.cargarActivos();
   }
 
+  ngOnChanges(changes: SimpleChanges): void {
+    if (
+      changes['grupos'] ||
+      changes['auxiliares'] ||
+      changes['oficinas'] ||
+      changes['responsables'] ||
+      changes['unidadId']
+    ) {
+      if (this.modo === 'NUEVO' && !this.seleccionado) {
+        this.form = this.nuevoFormVacio();
+      }
+    }
+  }
+
   get auxiliaresFiltrados(): any[] {
-    if (!this.form.grupoContableId) return this.auxiliares;
+    const grupoId = Number(this.form.grupoContableId);
+    if (!grupoId) return this.auxiliares;
     return this.auxiliares.filter(
-      (a) => (a.grupoContableId ?? a.grupoId ?? a.grupoContable?.id) === Number(this.form.grupoContableId)
+      (a) => Number(a.grupoContableId ?? a.grupoId ?? a.grupoContable?.id) === grupoId
     );
   }
 
   get responsablesFiltrados(): any[] {
-    if (!this.form.oficinaId) return this.responsables;
-    return this.responsables.filter(
-      (r) => (r.oficinaId ?? r.oficina?.id) === Number(this.form.oficinaId)
+    const oficinaId = Number(this.form.oficinaId);
+    if (!oficinaId) return this.responsables;
+    const filtrados = this.responsables.filter(
+      (r) => Number(r.oficinaId ?? r.oficina?.id) === oficinaId
     );
+    return filtrados.length > 0 ? filtrados : this.responsables;
   }
 
   get cargoResponsableActual(): string {
@@ -83,6 +100,23 @@ export class ActivosFijosComponent implements OnInit {
 
   get esElaborado(): boolean {
     return !this.esAprobado && !this.esBaja;
+  }
+
+  onGrupoChange(): void {
+    this.form.grupoContableId = Number(this.form.grupoContableId) || (undefined as any);
+    const disponibles = this.auxiliaresFiltrados;
+    this.form.auxiliarId = disponibles.length > 0 ? Number(disponibles[0].id) : (undefined as any);
+  }
+
+  onOficinaChange(): void {
+    this.form.oficinaId = Number(this.form.oficinaId) || (undefined as any);
+    const disponibles = this.responsablesFiltrados;
+    if (disponibles.length > 0) {
+      const actualValido = disponibles.some((r) => Number(r.id) === Number(this.form.responsableId));
+      if (!actualValido) {
+        this.form.responsableId = Number(disponibles[0].id);
+      }
+    }
   }
 
   cargarActivos(): void {
@@ -145,6 +179,11 @@ export class ActivosFijosComponent implements OnInit {
   guardar(): void {
     this.limpiarMensajes();
     this.form.usuarioMod = this.usuarioActual;
+    this.form.unidadId = Number(this.form.unidadId || this.unidadId || 1);
+    this.form.grupoContableId = Number(this.form.grupoContableId);
+    this.form.auxiliarId = Number(this.form.auxiliarId);
+    this.form.oficinaId = Number(this.form.oficinaId);
+    this.form.responsableId = Number(this.form.responsableId);
 
     if (this.modo === 'NUEVO') {
       this.activoService.crear(this.form).subscribe({
@@ -261,6 +300,18 @@ export class ActivosFijosComponent implements OnInit {
   }
 
   private nuevoFormVacio(): ActivoFijoDTO {
+    const grupoInicial = this.grupos[0]?.id ? Number(this.grupos[0].id) : (undefined as any);
+    const auxDeGrupo = grupoInicial
+      ? this.auxiliares.find(
+          (a) => Number(a.grupoContableId ?? a.grupoId ?? a.grupoContable?.id) === grupoInicial
+        )
+      : this.auxiliares[0];
+    const auxiliarInicial = auxDeGrupo?.id ? Number(auxDeGrupo.id) : (undefined as any);
+    const oficinaInicial = this.oficinas[0]?.id ? Number(this.oficinas[0].id) : (undefined as any);
+    const responsableInicial = this.responsables[0]?.id
+      ? Number(this.responsables[0].id)
+      : (undefined as any);
+
     return {
       codigo: '',
       codigoAdi: '',
@@ -277,11 +328,11 @@ export class ActivosFijosComponent implements OnInit {
       rube: '',
       nroConvenio: '',
       observaciones: '',
-      unidadId: this.unidadId,
-      grupoContableId: this.grupos[0]?.id ?? 1,
-      auxiliarId: this.auxiliares[0]?.id ?? 1,
-      oficinaId: this.oficinas[0]?.id ?? 1,
-      responsableId: this.responsables[0]?.id ?? 1
+      unidadId: Number(this.unidadId || 1),
+      grupoContableId: grupoInicial,
+      auxiliarId: auxiliarInicial,
+      oficinaId: oficinaInicial,
+      responsableId: responsableInicial
     };
   }
 

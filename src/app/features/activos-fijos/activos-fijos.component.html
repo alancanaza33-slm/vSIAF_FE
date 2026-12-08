@@ -70,6 +70,7 @@
               <select
                 class="inp flex-1"
                 [(ngModel)]="form.grupoContableId"
+                (change)="onGrupoChange()"
                 [disabled]="modo !== 'NUEVO'"
               >
                 <option *ngFor="let g of grupos" [ngValue]="g.id">{{ g.nombre }}</option>
@@ -94,6 +95,7 @@
               <select
                 class="inp flex-1"
                 [(ngModel)]="form.oficinaId"
+                (change)="onOficinaChange()"
                 [disabled]="modo !== 'NUEVO'"
               >
                 <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
