@@ -108,12 +108,12 @@ export class Layout {
       .subscribe((data) => this.auxiliares.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/oficinas`)
+      .get<any[]>(`${this.apiUrl}/organizacion/oficinas`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.oficinas.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/responsables`)
+      .get<any[]>(`${this.apiUrl}/organizacion/responsables`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.responsables.set(Array.isArray(data) ? data : []));
   }
