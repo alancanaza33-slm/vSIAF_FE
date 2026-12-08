@@ -76,7 +76,7 @@
 
 @if (activosFijosOpen()) {
   <app-activos-fijos
-    [unidadId]="session()?.unidad?.id ?? 1"
+    [unidadId]="1"
     [unidadLabel]="
       session()?.unidad
         ? session()!.unidad!.codigo + ' - ' + session()!.unidad!.nombre
