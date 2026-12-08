@@ -98,7 +98,7 @@ export class Layout {
 
   private cargarCatalogos(): void {
     this.http
-      .get<any[]>(`${this.apiUrl}/catalogo/grupos-contables`)
+      .get<any[]>(`${this.apiUrl}/catalogo/grupos`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.grupos.set(Array.isArray(data) ? data : []));
 
@@ -108,12 +108,12 @@ export class Layout {
       .subscribe((data) => this.auxiliares.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/catalogo/oficinas`)
+      .get<any[]>(`${this.apiUrl}/oficinas`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.oficinas.set(Array.isArray(data) ? data : []));
 
     this.http
-      .get<any[]>(`${this.apiUrl}/catalogo/responsables`)
+      .get<any[]>(`${this.apiUrl}/responsables`)
       .pipe(catchError(() => of([])))
       .subscribe((data) => this.responsables.set(Array.isArray(data) ? data : []));
   }
