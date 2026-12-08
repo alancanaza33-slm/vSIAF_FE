@@ -1,0 +1,436 @@
+<div class="siaf-popup-backdrop">
+  <div class="siaf-window siaf-popup-window">
+    <div class="siaf-titlebar">
+      <span>ADMINISTRACIÓN DE ACTIVOS FIJOS</span>
+      <button type="button" class="siaf-titlebar-close" (click)="cerrar.emit()">✕</button>
+    </div>
+
+    <div class="siaf-banner">
+      <div class="siaf-unidad">UNIDAD: {{ unidadLabel }}</div>
+      <div class="siaf-banner-title">ACTIVOS FIJOS</div>
+    </div>
+
+    <div *ngIf="mensajeExito" class="alert alert-success">{{ mensajeExito }}</div>
+
+    <!-- Barra de búsqueda rápida -->
+    <div class="barra-busqueda">
+      <input
+        type="text"
+        class="input-buscar"
+        placeholder="Buscar por código o descripción..."
+        [(ngModel)]="filtroCodigo"
+        (keyup.enter)="cargarActivos()"
+      />
+      <select class="select-filtro" [(ngModel)]="filtroEstadoRegistro" (change)="cargarActivos()">
+        <option value="">Todos los estados</option>
+        <option value="ELABORADO">ELABORADO</option>
+        <option value="APROBADO">APROBADO</option>
+        <option value="BAJA">BAJA</option>
+      </select>
+      <button type="button" class="btn-siaf" (click)="cargarActivos()">Buscar</button>
+    </div>
+
+    <div class="layout-principal">
+      <!-- Ficha principal -->
+      <div class="ficha-panel">
+        <div class="fila-superior">
+          <div class="grupo-campos">
+            <div class="fila">
+              <label class="lbl">CÓDIGO:</label>
+              <input
+                type="text"
+                class="inp codigo-inp"
+                [(ngModel)]="form.codigo"
+                [readonly]="modo !== 'NUEVO'"
+                [class.editable]="modo === 'NUEVO'"
+              />
+              <label class="lbl-corto">CÓD. ADI:</label>
+              <input
+                type="text"
+                class="inp cod-adi-inp"
+                [(ngModel)]="form.codigoAdi"
+                [readonly]="modo === 'VER' || esBaja"
+                [class.editable]="modo !== 'VER' && !esBaja"
+              />
+            </div>
+
+            <div class="fila">
+              <label class="lbl">DESCRIPCIÓN:</label>
+              <input
+                type="text"
+                class="inp flex-1"
+                [(ngModel)]="form.descripcion"
+                [readonly]="modo === 'VER' || esBaja"
+                [class.editable]="modo !== 'VER' && !esBaja"
+              />
+            </div>
+
+            <div class="fila">
+              <label class="lbl">GRUPO:</label>
+              <select
+                class="inp flex-1"
+                [(ngModel)]="form.grupoContableId"
+                [disabled]="modo !== 'NUEVO'"
+              >
+                <option *ngFor="let g of grupos" [ngValue]="g.id">{{ g.nombre }}</option>
+              </select>
+            </div>
+
+            <div class="fila">
+              <label class="lbl">AUXILIAR:</label>
+              <select
+                class="inp flex-1"
+                [(ngModel)]="form.auxiliarId"
+                [disabled]="modo !== 'NUEVO'"
+              >
+                <option *ngFor="let a of auxiliaresFiltrados" [ngValue]="a.id">
+                  {{ a.nombre }}
+                </option>
+              </select>
+            </div>
+
+            <div class="fila">
+              <label class="lbl">OFICINA:</label>
+              <select
+                class="inp flex-1"
+                [(ngModel)]="form.oficinaId"
+                [disabled]="modo !== 'NUEVO'"
+              >
+                <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
+              </select>
+            </div>
+
+            <div class="fila">
+              <label class="lbl">RESPONSABLE:</label>
+              <select
+                class="inp flex-1"
+                [(ngModel)]="form.responsableId"
+                [disabled]="modo !== 'NUEVO'"
+              >
+                <option *ngFor="let r of responsablesFiltrados" [ngValue]="r.id">
+                  {{ r.nombreCompleto }}
+                </option>
+              </select>
+            </div>
+
+            <div class="fila">
+              <label class="lbl">CARGO:</label>
+              <input type="text" class="inp flex-1" [value]="cargoResponsableActual" readonly />
+            </div>
+
+            <div class="fila">
+              <label class="lbl">ESTADO BIEN:</label>
+              <select
+                class="inp estado-sel"
+                [(ngModel)]="form.estado"
+                [disabled]="modo === 'VER' || esBaja"
+              >
+                <option value="BUENO">BUENO</option>
+                <option value="REGULAR">REGULAR</option>
+                <option value="MALO">MALO</option>
+              </select>
+            </div>
+
+            <div class="fila">
+              <label class="lbl">OBSERVACIONES:</label>
+              <textarea
+                rows="2"
+                class="inp flex-1"
+                [(ngModel)]="form.observaciones"
+                [readonly]="modo === 'VER' || esBaja"
+                [class.editable]="modo !== 'VER' && !esBaja"
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="columna-derecha">
+            <div class="fila-check">
+              <label>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="form.depreciar"
+                  [disabled]="modo !== 'NUEVO'"
+                />
+                DEPRECIAR
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  [(ngModel)]="form.actualizar"
+                  [disabled]="modo !== 'NUEVO'"
+                />
+                ACTUALIZAR
+              </label>
+            </div>
+
+            <div
+              class="estado-registro-box"
+              [class.aprobado]="esAprobado"
+              [class.baja]="esBaja"
+            >
+              {{ form.estadoRegistro || 'ELABORADO' }}
+            </div>
+
+            <div class="fila">
+              <label class="lbl-corto">INCORP.:</label>
+              <input
+                type="date"
+                class="inp fecha-inp"
+                [(ngModel)]="form.fechaIncorporacion"
+                [readonly]="modo !== 'NUEVO'"
+              />
+            </div>
+
+            <div class="fila">
+              <label class="lbl-corto">UFV INIC.:</label>
+              <input
+                type="number"
+                step="0.00001"
+                class="inp num-inp"
+                [(ngModel)]="form.ufvInicial"
+                [readonly]="modo !== 'NUEVO'"
+              />
+            </div>
+
+            <div class="fila">
+              <label class="lbl-corto">ORG. FIN.:</label>
+              <input
+                type="text"
+                class="inp num-inp"
+                [(ngModel)]="form.organismoFinanciador"
+                [readonly]="modo === 'VER' || esBaja"
+                [class.editable]="modo !== 'VER' && !esBaja"
+              />
+            </div>
+
+            <div class="fila">
+              <label class="lbl-corto">RUBE:</label>
+              <input
+                type="text"
+                class="inp num-inp"
+                [(ngModel)]="form.rube"
+                [readonly]="modo === 'VER' || esBaja"
+                [class.editable]="modo !== 'VER' && !esBaja"
+              />
+            </div>
+
+            <div class="fila">
+              <label class="lbl-corto">N° CONV.:</label>
+              <input
+                type="text"
+                class="inp num-inp"
+                [(ngModel)]="form.nroConvenio"
+                [readonly]="modo === 'VER' || esBaja"
+                [class.editable]="modo !== 'VER' && !esBaja"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Valores y depreciación -->
+        <div class="panel-valores">
+          <div class="fila">
+            <label class="lbl">COSTO INICIAL:</label>
+            <input
+              type="number"
+              step="0.01"
+              class="inp num-inp"
+              [(ngModel)]="form.costoInicial"
+              [readonly]="modo !== 'NUEVO'"
+            />
+
+            <label class="lbl-corto">UFV ACT.:</label>
+            <input
+              type="number"
+              step="0.00001"
+              class="inp num-inp"
+              [(ngModel)]="ufvConsulta"
+              (change)="consultarDepreciacion()"
+            />
+            <button type="button" class="btn-siaf" (click)="consultarDepreciacion()">
+              Calcular
+            </button>
+          </div>
+
+          <div *ngIf="depreciacion" class="fila resumen-calc">
+            <span><strong>Valor Act.:</strong> {{ depreciacion.valorActualizadoUfv | number: '1.2-2' }}</span>
+            <span><strong>Dep. Acum.:</strong> {{ depreciacion.depreciacionAcumulada | number: '1.2-2' }}</span>
+            <span><strong>Valor Neto:</strong> {{ depreciacion.valorNetoEnLibros | number: '1.2-2' }}</span>
+            <span><strong>Vida Útil:</strong> {{ depreciacion.vidaUtilAnios }} años</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Botonera lateral derecha -->
+      <div class="botones-laterales">
+        <button type="button" class="btn-siaf" (click)="iniciarNuevo()" [disabled]="modo !== 'VER'">
+          Nuevo
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="iniciarEditar()"
+          [disabled]="modo !== 'VER' || !seleccionado || esBaja"
+        >
+          Modificar
+        </button>
+        <button
+          type="button"
+          class="btn-siaf btn-primario"
+          (click)="guardar()"
+          [disabled]="modo === 'VER'"
+        >
+          Guardar
+        </button>
+        <button type="button" class="btn-siaf" (click)="cancelar()" [disabled]="modo === 'VER'">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="abrirTransferencia()"
+          [disabled]="modo !== 'VER' || !seleccionado || esBaja"
+        >
+          Transferir
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="abrirBaja()"
+          [disabled]="modo !== 'VER' || !seleccionado || esBaja"
+        >
+          Dar de Baja
+        </button>
+        <button
+          type="button"
+          class="btn-siaf"
+          (click)="eliminarSeleccionado()"
+          [disabled]="modo !== 'VER' || !seleccionado || !esElaborado"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+
+    <!-- Grilla inferior de activos -->
+    <div class="grilla-scroll">
+      <table class="grilla-siaf">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descripción</th>
+            <th>Estado Bien</th>
+            <th>Instancia</th>
+            <th>Costo Inicial</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr
+            *ngFor="let a of activos"
+            [class.seleccionada]="seleccionado?.id === a.id"
+            (click)="seleccionarActivo(a)"
+          >
+            <td>{{ a.codigo }}</td>
+            <td>{{ a.descripcion }}</td>
+            <td>{{ a.estado }}</td>
+            <td>{{ a.estadoRegistro || 'ELABORADO' }}</td>
+            <td>{{ a.costoInicial | number: '1.2-2' }}</td>
+          </tr>
+          <tr *ngIf="activos.length === 0">
+            <td colspan="5" class="fila-vacia">No hay activos fijos registrados con ese criterio.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pie de ventana -->
+    <div class="footer-acciones">
+      <button
+        type="button"
+        class="btn-siaf btn-aprobar"
+        (click)="aprobarSeleccionado()"
+        [disabled]="modo !== 'VER' || !seleccionado || !esElaborado"
+      >
+        Aprobar
+      </button>
+      <button type="button" class="btn-siaf btn-salir" (click)="cerrar.emit()">Salir</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Transferencia -->
+<div *ngIf="modalTransferencia" class="siaf-modal-backdrop">
+  <div class="siaf-modal-box">
+    <div class="siaf-modal-header">
+      <span>TRANSFERENCIA DE ACTIVO</span>
+      <button type="button" class="siaf-modal-close" (click)="modalTransferencia = false">✕</button>
+    </div>
+    <div class="siaf-modal-body-form">
+      <label>Nueva Oficina:</label>
+      <select class="inp" [(ngModel)]="transferForm.oficinaId">
+        <option *ngFor="let o of oficinas" [ngValue]="o.id">{{ o.nombre }}</option>
+      </select>
+      <label>Nuevo Responsable:</label>
+      <select class="inp" [(ngModel)]="transferForm.responsableId">
+        <option *ngFor="let r of responsables" [ngValue]="r.id">{{ r.nombreCompleto }}</option>
+      </select>
+      <label>Observaciones:</label>
+      <input type="text" class="inp" [(ngModel)]="transferForm.observaciones" />
+    </div>
+    <div class="siaf-modal-footer">
+      <button type="button" class="btn-siaf btn-primario" (click)="confirmarTransferencia()">
+        Aceptar
+      </button>
+      <button type="button" class="btn-siaf" (click)="modalTransferencia = false">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Baja -->
+<div *ngIf="modalBaja" class="siaf-modal-backdrop">
+  <div class="siaf-modal-box">
+    <div class="siaf-modal-header">
+      <span>BAJA DE ACTIVO FIJO</span>
+      <button type="button" class="siaf-modal-close" (click)="modalBaja = false">✕</button>
+    </div>
+    <div class="siaf-modal-body-form">
+      <label>Fecha de Baja:</label>
+      <input type="date" class="inp" [(ngModel)]="bajaForm.fechaBaja" />
+      <label>Motivo de la Baja:</label>
+      <select class="inp" [(ngModel)]="bajaForm.motivoBaja">
+        <option value="Disposición definitiva de bienes">Disposición definitiva de bienes</option>
+        <option value="Hurto, robo o pérdida fortuita">Hurto, robo o pérdida fortuita</option>
+        <option value="Mermas">Mermas</option>
+        <option value="Siniestros">Siniestros</option>
+        <option value="ERROR DE TRANSCRIPCION">ERROR DE TRANSCRIPCION</option>
+      </select>
+      <label>Disposición de Respaldo:</label>
+      <input type="text" class="inp" [(ngModel)]="bajaForm.disposicionRespaldo" />
+    </div>
+    <div class="siaf-modal-footer">
+      <button type="button" class="btn-siaf btn-primario" (click)="confirmarBaja()">
+        Aceptar
+      </button>
+      <button type="button" class="btn-siaf" (click)="modalBaja = false">Cancelar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de error estilo VSIAF -->
+<div *ngIf="errorModal" class="siaf-modal-backdrop">
+  <div class="siaf-modal-box">
+    <div class="siaf-modal-header">
+      <span>VSIAF</span>
+      <button type="button" class="siaf-modal-close" (click)="errorModal = ''">✕</button>
+    </div>
+    <div class="siaf-modal-body">
+      <div class="siaf-modal-icon">✕</div>
+      <p class="siaf-modal-text">{{ errorModal }}</p>
+    </div>
+    <div class="siaf-modal-footer">
+      <button type="button" class="btn-siaf siaf-modal-btn" (click)="errorModal = ''">
+        Aceptar
+      </button>
+    </div>
+  </div>
+</div>

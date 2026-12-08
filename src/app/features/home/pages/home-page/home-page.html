@@ -1,0 +1,13 @@
+<button type="button" (click)="abrirActivosFijos()">Activos Fijos</button>
+
+<app-activos-fijos
+  *ngIf="mostrarActivosFijos"
+  [unidadId]="unidadIdSeleccionada"
+  [unidadLabel]="unidadLabelSeleccionada"
+  [usuarioActual]="usuarioActual"
+  [grupos]="grupos"
+  [auxiliares]="auxiliares"
+  [oficinas]="oficinas"
+  [responsables]="responsables"
+  (cerrar)="mostrarActivosFijos = false"
+></app-activos-fijos>
